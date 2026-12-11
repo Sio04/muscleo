@@ -1,190 +1,1467 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Luxias 抖音短视频页面预览。">
-  <title>抖音 · Luxias 一眼看懂你的餐盘</title>
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="MUSCLEO — génère ta séance, trouve des alternatives et suis tes performances.">
+  <title>MUSCLEO — Ton entraînement, à ton niveau</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root { color-scheme: light; --red:#fe2c55; --cyan:#25f4ee; --ink:#161823; --muted:#8b909b; --line:#eceef0; --page:#fff; --soft:#f7f8fa; font-family:Inter,"PingFang SC","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif; }
-    * { box-sizing:border-box; }
-    body { min-width:320px; margin:0; color:var(--ink); background:#fff; }
-    button,textarea,input { font:inherit; }
-    button { color:inherit; -webkit-tap-highlight-color:transparent; }
-    .app { width:min(1440px,100%); min-height:100vh; margin:auto; padding:0 28px 30px; }
-    .topbar { height:72px; display:grid; grid-template-columns:190px minmax(260px,500px) 1fr; align-items:center; gap:30px; border-bottom:1px solid var(--line); }
-    .logo { display:flex; align-items:center; gap:9px; color:var(--ink); text-decoration:none; }
-    .douyin-note { position:relative; width:31px; height:34px; display:grid; place-items:center; color:#161823; font:800 30px/1 Arial,sans-serif; text-shadow:-2px 0 var(--cyan),2px 1px var(--red); }
-    .logo-word { font-size:19px; font-weight:800; letter-spacing:-.06em; }.logo-word small { display:block; margin-top:1px; color:#888d98; font-size:8px; font-weight:500; letter-spacing:.12em; }
-    .search { height:38px; display:flex; align-items:center; gap:10px; padding:0 12px; border:1px solid #f0f1f3; border-radius:8px; background:#f6f7f8; }
-    .search input { min-width:0; flex:1; border:0; outline:0; color:var(--ink); background:transparent; font-size:11px; }
-    .search input::placeholder { color:#a3a6af; }.search svg { width:16px; height:16px; fill:none; stroke:#777d87; stroke-width:1.8; }
-    .top-actions { display:flex; justify-content:flex-end; align-items:center; gap:15px; color:#646a75; font-size:10px; }
-    .top-action { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }.top-action b { color:var(--red); font-weight:700; }.top-avatar { width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:#fff; background:#252934; font-size:9px; font-weight:700; }
-    .columns { display:grid; grid-template-columns:170px minmax(360px,440px) minmax(310px,370px); justify-content:space-between; align-items:start; gap:26px; padding-top:23px; }
-    .sidebar { position:sticky; top:16px; padding-top:2px; }
-    .nav-label { margin:12px 0 8px 12px; color:#a1a5ae; font-size:9px; letter-spacing:.06em; }
-    .nav-link { min-height:42px; display:flex; align-items:center; gap:12px; margin:3px 0; padding:0 12px; border-radius:7px; color:#484c56; text-decoration:none; font-size:12px; transition:background .16s,color .16s; }
-    .nav-link:hover { background:#f6f7f8; }.nav-link.active { color:var(--red); background:#fff2f4; font-weight:700; }
-    .nav-link svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    .sidebar-note { margin:20px 9px 0; padding-top:15px; border-top:1px solid var(--line); color:#a1a5ae; font-size:8px; line-height:1.7; }
-    .feed-column { min-width:0; }
-    .feed-tabs { height:40px; display:flex; justify-content:center; align-items:start; gap:28px; border-bottom:1px solid var(--line); }
-    .feed-tab { position:relative; padding:0 1px 11px; color:#878b95; font-size:11px; }.feed-tab.active { color:var(--ink); font-weight:750; }.feed-tab.active::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:2px; background:var(--red); }
-    .platform-hint { margin:11px 0; color:#9a9ea7; font-size:9px; text-align:center; }.platform-hint strong { color:#4e535e; }
-    .post { overflow:hidden; border:1px solid #eceef0; border-radius:12px; background:#fff; box-shadow:0 5px 22px rgba(25,30,38,.045); }
-    .video { position:relative; width:100%; aspect-ratio:9/16; overflow:hidden; isolation:isolate; background:#101319; color:#fff; }
-    .scene { position:absolute; inset:0; overflow:hidden; opacity:0; pointer-events:none; transform:scale(1.025); transition:opacity .5s ease,transform .8s cubic-bezier(.2,.7,.2,1); }
-    .scene.active { opacity:1; pointer-events:auto; transform:scale(1); }
-    .scene-one { background:radial-gradient(ellipse at 48% 54%,rgba(37,244,238,.15),transparent 40%),linear-gradient(155deg,#28343d,#0e1117 76%); }
-    .scene-one::before { content:""; position:absolute; top:37%; left:-18%; width:136%; aspect-ratio:1; border:1px solid rgba(37,244,238,.2); border-radius:50%; box-shadow:0 0 0 22px rgba(37,244,238,.025),0 0 0 55px rgba(254,44,85,.025); }
-    .scene-two { color:#172026; background:linear-gradient(150deg,#edf2ef,#dce6e3); }.scene-two::before { content:""; position:absolute; top:34%; left:-18%; width:136%; aspect-ratio:1; border:1px solid rgba(18,63,65,.11); border-radius:50%; box-shadow:0 0 0 23px rgba(18,63,65,.025); }
-    .scene-three { background:radial-gradient(ellipse at 88% 46%,rgba(254,44,85,.17),transparent 37%),linear-gradient(150deg,#27313c,#0e1117 76%); }
-    .scene-top { position:absolute; z-index:5; top:2.8%; left:6%; right:6%; display:flex; align-items:center; justify-content:space-between; }
-    .feed-nav { display:flex; align-items:center; gap:12px; color:rgba(255,255,255,.69); font-size:8px; text-shadow:0 1px 5px rgba(0,0,0,.5); }.feed-nav b { position:relative; color:#fff; font-weight:750; }.feed-nav b::after { content:""; position:absolute; left:0; right:0; bottom:-5px; height:2px; border-radius:2px; background:var(--red); }
-    .video-search { width:23px; height:23px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.27); border-radius:50%; color:white; background:rgba(0,0,0,.18); }.video-search svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.8; }
-    .film-title { position:absolute; z-index:2; top:13%; left:7%; width:79%; margin:0; color:#fff; font-size:clamp(24px,6vw,33px); line-height:1.17; letter-spacing:-.045em; text-align:center; text-shadow:0 2px 12px rgba(0,0,0,.22); }.film-title em { color:var(--cyan); font-style:normal; }.scene-two .film-title { color:#19282b; font-size:clamp(22px,5.7vw,30px); text-shadow:none; }.scene-two .film-title em { color:#1a858b; }.scene-three .film-title { top:14%; text-align:left; }
-    .film-sub { position:absolute; z-index:2; top:23.5%; left:8%; width:76%; margin:0; color:rgba(255,255,255,.78); font-size:8px; text-align:center; letter-spacing:.055em; }.scene-two .film-sub { color:#536766; }.scene-three .film-sub { text-align:left; }
-    .scan-box { position:absolute; z-index:3; top:38%; left:9%; width:77%; height:24%; border:1px solid rgba(37,244,238,.56); border-radius:11px; box-shadow:0 0 20px rgba(37,244,238,.1),inset 0 0 16px rgba(37,244,238,.035); }.scan-box::before,.scan-box::after { content:""; position:absolute; top:-1px; bottom:-1px; width:12px; border-top:3px solid var(--cyan); border-bottom:3px solid var(--cyan); }.scan-box::before { left:-1px; border-left:3px solid var(--cyan); border-radius:4px 0 0 4px; }.scan-box::after { right:-1px; border-right:3px solid var(--cyan); border-radius:0 4px 4px 0; }
-    .scan-line { position:absolute; z-index:4; top:39%; left:11%; width:73%; height:1px; background:linear-gradient(90deg,transparent,var(--cyan),transparent); box-shadow:0 0 9px var(--cyan); animation:scan 3s ease-in-out infinite; }.scene-two .scan-line { display:none; }@keyframes scan { 0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(105px);opacity:.95} }
-    .glasses-photo,.meal-photo { position:absolute; z-index:2; overflow:hidden; border:1px solid rgba(255,255,255,.65); border-radius:14px; background:#deddd4; box-shadow:0 14px 27px rgba(0,0,0,.34); }.glasses-photo { top:50%; left:5%; width:81%; height:24%; }.glasses-photo img { position:absolute; top:-215%; left:0; width:190%; max-width:none; height:auto; }
-    .data-pill { position:absolute; z-index:4; padding:5px 7px; border:1px solid rgba(37,244,238,.35); border-radius:5px; color:#f8ffff; background:rgba(13,20,27,.88); font-size:7px; backdrop-filter:blur(6px); }.data-pill b { color:var(--cyan); font-size:9px; }.data-a { top:34%; left:7%; }.data-b { top:35%; right:8%; }
-    .scene-two .meal-title { position:absolute; z-index:3; top:30%; left:8%; color:#536966; font-size:7px; letter-spacing:.07em; }.scene-two .meal-photo { top:34%; left:8%; width:78%; height:25%; border-color:#fff; box-shadow:0 12px 25px rgba(26,44,43,.17); }.meal-photo img { position:absolute; top:-143%; left:-100%; width:190%; max-width:none; height:auto; }
-    .macro-list { position:absolute; z-index:4; left:8%; bottom:26%; width:71%; display:grid; grid-template-columns:1fr 1fr; gap:5px; }.macro-item { min-height:27px; display:flex; align-items:center; justify-content:space-between; gap:4px; padding:5px 7px; border:1px solid rgba(21,42,43,.12); border-radius:5px; color:#425653; background:rgba(255,255,255,.9); font-size:7px; }.macro-item b { color:#1d3235; font-size:8px; }
-    .scene-three .phone { position:absolute; z-index:2; top:31%; right:12%; width:48%; height:43%; padding:6px; border:1px solid rgba(37,244,238,.52); border-radius:18px; background:#10151b; box-shadow:0 16px 28px rgba(0,0,0,.4); transform:rotate(4deg); }.phone-screen { height:100%; overflow:hidden; border-radius:12px; color:#24383a; background:#f3f5f0; }.phone-head { display:flex; justify-content:space-between; padding:10px 8px 5px; font-size:6px; font-weight:800; }.phone-date { padding:0 8px; color:#7e8c86; font-size:6px; }.phone-meal { height:31%; margin:7px; border-radius:7px; background:url("assets/luxias-editorial-reference.png") 90% 58%/220% auto no-repeat; }.phone-info { margin:0 7px 6px; padding:6px; border-radius:6px; background:#fff; }.phone-info b { display:block; font:13px Georgia,serif; }.phone-info small { display:block; margin-top:3px; color:#82908b; font-size:6px; }.phone-bars { display:flex; gap:4px; margin:0 7px; }.phone-bars i { height:4px; flex:1; border-radius:4px; background:var(--cyan); }.phone-bars i:nth-child(2){background:var(--red)}.phone-bars i:nth-child(3){background:#9da7ab}
-    .sync-tag { position:absolute; z-index:4; right:7%; bottom:27%; padding:7px 8px; border-radius:7px; color:white; background:#202631; box-shadow:0 5px 13px rgba(0,0,0,.24); font-size:7px; font-weight:700; line-height:1.25; text-align:center; }.launch-date { position:absolute; z-index:4; left:8%; bottom:34%; color:#fff; }.launch-date small { display:block; color:var(--cyan); font-size:7px; letter-spacing:.08em; }.launch-date strong { display:block; margin-top:3px; color:#fff; font:700 15px ui-monospace,Consolas,monospace; }.launch-date span { display:block; margin-top:4px; color:rgba(255,255,255,.7); font-size:6px; }
-    .action-rail { position:absolute; z-index:6; right:3.2%; top:40%; display:flex; flex-direction:column; align-items:center; gap:11px; }.action { display:flex; flex-direction:column; align-items:center; gap:3px; padding:0; border:0; color:white; background:transparent; cursor:pointer; text-shadow:0 1px 6px rgba(0,0,0,.6); }.action svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 4px rgba(0,0,0,.4)); }.action small { color:white; font-size:7px; }.action.liked { color:var(--red); }.action.liked svg { fill:var(--red); }.creator-avatar { position:relative; width:31px; height:31px; display:grid; place-items:center; margin-bottom:3px; border:1px solid white; border-radius:50%; color:white; background:#1b242e; font-size:8px; font-weight:800; }.follow-dot { position:absolute; left:8px; bottom:-7px; width:15px; height:15px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; color:white; background:var(--red); font-size:11px; line-height:1; cursor:pointer; }
-    .video-caption { position:absolute; z-index:5; left:5%; right:24%; bottom:11%; color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.65); }.author-line { display:flex; align-items:center; gap:6px; margin-bottom:5px; font-size:9px; font-weight:750; }.verified { color:#fff; font-size:8px; }.video-caption p { margin:0; font-size:7px; line-height:1.55; }.video-caption .hashtags { margin-top:4px; color:#f5f7f7; font-weight:650; }
-    .music-line { position:absolute; z-index:5; left:5%; bottom:5.2%; display:flex; align-items:center; gap:5px; color:rgba(255,255,255,.82); font-size:6px; }.music-line span { color:var(--cyan); font-size:9px; }.bottom-app-nav { position:absolute; z-index:5; left:0; right:0; bottom:0; height:25px; display:flex; align-items:center; justify-content:space-around; border-top:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.76); background:rgba(7,10,14,.66); font-size:6px; backdrop-filter:blur(8px); }.bottom-app-nav b { color:white; font-weight:750; }.scene-foot { display:none; }
-    .play-button { position:absolute; z-index:8; top:50%; left:50%; width:46px; height:46px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.7); border-radius:50%; color:white; background:rgba(0,0,0,.4); cursor:pointer; opacity:.85; transform:translate(-50%,-50%); backdrop-filter:blur(7px); }.play-button svg { width:18px; height:18px; fill:currentColor; }.video.playing .play-button { opacity:0; }.video.playing:hover .play-button { opacity:.75; }
-    .timeline { padding:13px 14px 14px; background:#fff; }.timeline-top { display:flex; align-items:center; gap:9px; }.play-small { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; border:1px solid #e8eaed; border-radius:50%; color:#292d35; background:white; cursor:pointer; }.play-small svg { width:11px; height:11px; fill:currentColor; }.time { color:#747984; font:9px ui-monospace,Consolas,monospace; white-space:nowrap; }.progress { height:4px; flex:1; overflow:hidden; border-radius:5px; background:#e7e9eb; cursor:pointer; }.progress-fill { width:0; height:100%; background:linear-gradient(90deg,var(--cyan),var(--red)); }.scene-picks { display:grid; grid-template-columns:3fr 5fr 4fr; gap:5px; margin-top:10px; }.scene-pick { min-height:36px; padding:5px 6px; border:1px solid #eceef0; border-radius:5px; color:#666c75; background:#fff; text-align:left; cursor:pointer; }.scene-pick b { display:block; font-size:7px; }.scene-pick small { display:block; margin-top:2px; color:#999ea6; font-size:6px; }.scene-pick.active { border-color:#ffb7c4; color:var(--red); background:#fff6f7; }
-    .creator-card { position:sticky; top:16px; overflow:hidden; border:1px solid #eceef0; border-radius:11px; background:#fff; box-shadow:0 5px 22px rgba(25,30,38,.04); }.creator-head { padding:15px 16px 12px; border-bottom:1px solid var(--line); }.creator-headline { display:flex; align-items:center; justify-content:space-between; gap:8px; }.creator-head h2 { margin:0; font-size:13px; }.platform-badge { padding:5px 7px; border-radius:4px; color:#fff; background:#161823; font-size:7px; font-weight:700; }.creator-head p { margin:5px 0 0; color:#969ba4; font-size:9px; }
-    .lang-switch { display:flex; gap:3px; margin:12px 14px 0; padding:3px; border-radius:6px; background:#f4f5f6; }.lang-switch button { min-height:27px; flex:1; border:0; border-radius:4px; color:#747984; background:transparent; font-size:8px; cursor:pointer; }.lang-switch button[aria-pressed="true"] { color:#fff; background:#252934; font-weight:700; }
-    .copy-row { display:flex; justify-content:space-between; align-items:center; margin:12px 14px 6px; color:#777d87; font-size:8px; }.count { color:#a1a6ae; }.caption-text { display:block; width:calc(100% - 28px); min-height:280px; margin:0 14px; padding:11px; resize:vertical; border:1px solid #e5e7e9; border-radius:7px; outline:0; color:#3b4049; background:#fff; font:10px/1.8 "PingFang SC","Microsoft YaHei",sans-serif; }.caption-text:focus-visible { border-color:#9da3ab; box-shadow:0 0 0 3px rgba(22,24,35,.06); }
-    .fr-copy { min-height:280px; margin:0 14px; padding:11px; border:1px solid #e5e7e9; border-radius:7px; color:#565c65; background:#fbfbfc; font-size:9px; line-height:1.7; }.fr-copy h3 { margin:0 0 5px; color:#252934; font-size:9px; }.fr-copy p { margin:0 0 9px; }.fr-copy ol { margin:0 0 9px; padding-left:16px; }.fr-copy li { margin:4px 0; }
-    .copy-button { width:calc(100% - 28px); min-height:39px; display:flex; align-items:center; justify-content:center; gap:7px; margin:11px 14px 0; border:0; border-radius:6px; color:#fff; background:#161823; font-size:9px; font-weight:700; cursor:pointer; transition:background .2s; }.copy-button:hover { background:#333642; }.copy-button.copied { background:#277d78; }.copy-button svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }.helper { margin:9px 14px 14px; color:#9a9fa7; font-size:7px; line-height:1.55; }
-    .right-notes { margin-top:10px; padding:12px 14px; border:1px solid #eceef0; border-radius:8px; color:#69717a; background:#fafbfc; font-size:8px; line-height:1.65; }.right-notes b { color:#252934; }
-    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-    button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid #555b66; outline-offset:2px; }
-    @media(max-width:1120px) { .app { padding-inline:20px; }.columns { grid-template-columns:145px minmax(340px,440px) minmax(280px,340px); gap:18px; }.topbar { grid-template-columns:160px minmax(230px,420px) 1fr; gap:20px; }.top-actions { gap:9px; } }
-    @media(max-width:940px) { .columns { grid-template-columns: minmax(340px,440px) minmax(300px,380px); justify-content:center; gap:18px; }.sidebar { display:none; }.topbar { grid-template-columns:160px minmax(220px,440px) 1fr; }.top-actions .top-action:first-child { display:none; } }
-    @media(max-width:700px) { .app { padding:0 12px 24px; }.topbar { height:60px; grid-template-columns:auto minmax(100px,1fr) auto; gap:10px; }.douyin-note { width:26px; font-size:26px; }.logo-word { font-size:16px; }.logo-word small { display:none; }.search { height:34px; padding:0 8px; }.search input { font-size:9px; }.top-actions { gap:7px; }.top-action { font-size:0; }.top-action b { font-size:8px; }.top-avatar { width:25px; height:25px; }.columns { grid-template-columns:minmax(0,1fr); gap:14px; padding-top:12px; }.feed-column { width:min(100%,420px); margin:0 auto; }.creator-card { position:static; width:min(100%,500px); margin:0 auto; }.feed-tabs { height:34px; }.platform-hint { margin:8px 0; }.video { border-radius:9px 9px 0 0; }.right-notes { display:none; } }
-    @media(max-width:390px) { .app { padding-inline:8px; }.top-actions .top-action { display:none; }.scene-picks { gap:3px; }.scene-pick { padding-inline:4px; }.scene-pick b { font-size:6px; } }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
+    :root {
+      color-scheme: dark;
+      --ink: #09090b;
+      --panel: #18181b;
+      --panel-2: #202024;
+      --line: rgba(255,255,255,.09);
+      --muted: #a1a1aa;
+      --blue: #38bdf8;
+      --orange: #f97316;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f4f7f5;
+      background:
+        radial-gradient(ellipse at 88% -8%, rgba(56,189,248,.12), transparent 33rem),
+        var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    .shell { width: min(100% - 32px, 1080px); margin-inline: auto; }
+    .eyebrow { color: var(--blue); font-size: .68rem; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .panel { background: linear-gradient(145deg, rgba(24,24,27,.98), rgba(18,18,21,.98)); border: 1px solid var(--line); border-radius: 22px; }
+    .soft-line { border-color: var(--line); }
+    .level-btn, .group-btn {
+      min-height: 48px; border: 1px solid var(--line); background: rgba(255,255,255,.035);
+      border-radius: 14px; color: #c2ccc6; font-size: .88rem; font-weight: 700; transition: .18s ease;
+    }
+    .level-btn:hover, .group-btn:hover { border-color: rgba(56,189,248,.5); color: white; }
+    .level-btn[aria-pressed="true"] {
+      color: #08202b; background: var(--blue); border-color: var(--blue);
+      box-shadow: 0 0 25px rgba(56,189,248,.17);
+    }
+    .group-btn[aria-pressed="true"] {
+      color: white; background: rgba(56,189,248,.13); border-color: rgba(56,189,248,.7);
+      box-shadow: inset 0 0 0 1px rgba(56,189,248,.12);
+    }
+    .primary-btn {
+      min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      color: #08202b; background: var(--blue); border: 0; border-radius: 15px; font-weight: 900;
+      box-shadow: 0 9px 28px rgba(56,189,248,.18); transition: transform .16s ease, filter .16s ease;
+    }
+    .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary-btn:disabled { cursor: not-allowed; filter: saturate(.55); opacity: .48; transform: none; }
+    .primary-btn:active, .orange-btn:active { transform: scale(.985); }
+    .orange-btn {
+      min-height: 48px; background: rgba(249,115,22,.12); color: #ffab70;
+      border: 1px solid rgba(249,115,22,.42); border-radius: 13px; font-weight: 800; transition: .16s ease;
+    }
+    .orange-btn:hover { background: rgba(249,115,22,.2); border-color: var(--orange); color: #ffd0ad; }
+    .step-btn {
+      width: 48px; height: 48px; border-radius: 13px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.06); color: #f4f7f5; font-size: 1.3rem; font-weight: 700;
+    }
+    .step-btn:hover { border-color: rgba(56,189,248,.55); color: var(--blue); }
+    .step-btn:disabled { cursor: not-allowed; opacity: .35; }
+    .exercise-card { animation: card-in .38s both; }
+    @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .swap-in { animation: swap-in .35s both; }
+    @keyframes swap-in { 0% { opacity: .25; transform: translateX(14px) scale(.99); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+    .check-input { accent-color: var(--blue); width: 22px; height: 22px; }
+    .validated-card { border-color: rgba(56,189,248,.52) !important; background: linear-gradient(145deg, rgba(12,43,58,.66), rgba(18,18,21,.98)); }
+    .focus-ring:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid rgba(56,189,248,.75); outline-offset: 3px; }
+    .dialog-backdrop { background: rgba(0,0,0,.76); backdrop-filter: blur(8px); }
+    .toast { animation: toast-in .22s ease-out both; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .progress-track { background: rgba(255,255,255,.09); }
+    .progress-fill { background: linear-gradient(90deg, #0ea5e9, #38bdf8); transition: width .5s ease; }
+    .timer-done { border-color: rgba(56,189,248,.8) !important; box-shadow: 0 0 30px rgba(56,189,248,.22); }
+    .body-base { fill: #27272a; stroke: #52525b; stroke-width: 1.5; }
+    .body-limb { fill: none; stroke: #27272a; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+    .body-limb-outline { fill: none; stroke: #52525b; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+    .muscle-zone { cursor: pointer; outline: none; }
+    .muscle-zone path, .muscle-zone ellipse { fill: var(--muscle-fill, #3f3f46); stroke: #09090b; stroke-width: 1.2; transition: fill .2s ease, stroke .2s ease, filter .2s ease; }
+    .muscle-zone:hover path, .muscle-zone:hover ellipse, .muscle-zone:focus-visible path, .muscle-zone:focus-visible ellipse { stroke: #f4f4f5; stroke-width: 2.4; filter: brightness(1.18); }
+    .muscle-zone.selected path, .muscle-zone.selected ellipse { stroke: white; stroke-width: 2.4; filter: drop-shadow(0 0 4px rgba(255,255,255,.65)); }
+    ::selection { background: rgba(56,189,248,.35); }
+    @media (min-width: 640px) { .shell { width: min(100% - 48px, 1080px); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <a class="logo" href="#top" aria-label="抖音 Douyin"><span class="douyin-note" aria-hidden="true">♪</span><span class="logo-word">抖音<small>DOUYIN · CHINA</small></span></a>
-      <label class="search"><span class="sr-only">搜索抖音</span><input type="search" placeholder="搜索视频、用户、音乐"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4" stroke-linecap="round"/></svg></label>
-      <div class="top-actions"><span class="top-action"><b>中国版 TikTok</b></span><span class="top-action">创作者服务</span><span class="top-avatar">LX</span></div>
-    </header>
+  <header class="shell pt-5 sm:pt-7">
+    <div class="flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-3 no-underline text-white" aria-label="MUSCLEO, accueil">
+        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-sky-400 text-xl font-black text-sky-950 shadow-lg shadow-sky-950/40">M</span>
+        <span>
+          <span class="block text-sm font-black tracking-[.2em]">MUSCLEO</span>
+          <span class="block text-[10px] font-bold tracking-[.16em] text-zinc-500">ENTRAÎNEMENT INTELLIGENT</span>
+        </span>
+      </a>
+      <div class="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[.035] px-3 py-2 text-xs font-semibold text-zinc-400 sm:flex">
+        <span class="h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+        Prêt quand tu l'es
+      </div>
+    </div>
+  </header>
 
-    <main class="columns" id="top">
-      <aside class="sidebar" aria-label="抖音导航">
-        <div class="nav-label">抖音 · 中国版 TikTok</div>
-        <a class="nav-link active" href="#video"><svg viewBox="0 0 24 24"><path d="m4 10 8-6 8 6v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z"/><path d="M9 20v-6h6v6"/></svg>推荐</a>
-        <a class="nav-link" href="#video"><svg viewBox="0 0 24 24"><path d="M5 18.5 6.5 14 16 4.5a2.1 2.1 0 0 1 3 3L9.5 17 5 18.5Z"/><path d="m14.5 6 3 3"/></svg>热门</a>
-        <a class="nav-link" href="#video"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v11H4zM8 4h8M9 11l5 2.5L9 16Z"/></svg>直播</a>
-        <a class="nav-link" href="#video"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2"/></svg>同城</a>
-        <a class="nav-link" href="#caption"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v12H9l-5 3Z"/><path d="M8 10h8M8 13h5"/></svg>消息</a>
-        <div class="sidebar-note">运动灵感 · 每日好物<br>关注 Luxias，追踪中国上市进展</div>
-      </aside>
+  <main class="shell pb-72 pt-9 sm:pt-12">
+    <section class="mb-8 sm:mb-10">
+      <p class="eyebrow mb-3">Ton entraînement, ta progression</p>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="max-w-3xl text-4xl font-black leading-[1.02] tracking-tight sm:text-6xl">Progresse !<br><span class="text-sky-400">Séance après séance.</span></h1>
+          <p class="mt-4 max-w-xl text-sm leading-6 text-zinc-400 sm:text-base">Des séances adaptées à ton niveau, un plan B quand la salle est bondée, et un suivi précis.</p>
+        </div>
+        <div class="hidden rounded-2xl border border-sky-400/20 bg-sky-400/[.06] px-4 py-3 text-right sm:block">
+          <span class="eyebrow block">Aujourd'hui</span>
+          <span id="today-label" class="mt-1 block text-sm font-bold text-zinc-200"></span>
+        </div>
+      </div>
+    </section>
 
-      <section class="feed-column" id="video" aria-label="抖音视频流预览">
-        <div class="feed-tabs"><span class="feed-tab">关注</span><span class="feed-tab active">推荐</span><span class="feed-tab">同城</span></div>
-        <p class="platform-hint"><strong>抖音短视频</strong> · Douyin，中国版 TikTok</p>
-        <article class="post">
-          <div class="video" id="video-player" tabindex="0" aria-label="Luxias 抖音视频播放器">
-            <section class="scene scene-one active" aria-label="第一幕：一眼看懂你的餐盘">
-              <div class="scene-top"><div class="feed-nav"><span>关注</span><b>推荐</b><span>同城</span></div><button class="video-search" aria-label="搜索"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4" stroke-linecap="round"/></svg></button></div>
-              <h2 class="film-title">一眼看懂<br><em>你的餐盘</em></h2><p class="film-sub">无需手动记录 · 一餐信息即时呈现</p>
-              <div class="scan-box" aria-hidden="true"></div><div class="scan-line" aria-hidden="true"></div>
-              <span class="data-pill data-a">蛋白质 <b>22 克</b></span><span class="data-pill data-b">热量 <b>680 千卡</b></span>
-              <div class="glasses-photo"><img src="assets/luxias-editorial-reference.png" alt="Luxias 智能眼镜实物特写，深绿色镜框与金属镜腿"></div>
-              <div class="scene-foot"><span>营养数据仅作示意</span><b>01 / 03</b></div>
-            </section>
-            <section class="scene scene-two" aria-label="第二幕：运动之后与日常餐桌" aria-hidden="true">
-              <div class="scene-top"><div class="feed-nav" style="color:#626a71;text-shadow:none"><span>关注</span><b style="color:#161823">推荐</b><span>同城</span></div><button class="video-search" style="color:#333;background:rgba(255,255,255,.65);border-color:rgba(0,0,0,.12)" aria-label="搜索"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4" stroke-linecap="round"/></svg></button></div>
-              <h2 class="film-title">训练之后，<br><em>日常餐桌。</em></h2><p class="film-sub">运动后的一餐 · 熟悉的本地风味</p>
-              <div class="meal-photo"><img src="assets/luxias-editorial-reference.png" alt="一碗本地风味面食的餐食特写"></div>
-              <div class="macro-list"><div class="macro-item"><span>蛋白质</span><b>22 克</b></div><div class="macro-item"><span>碳水</span><b>62 克</b></div><div class="macro-item"><span>脂肪</span><b>18 克</b></div><div class="macro-item"><span>热量</span><b>680 千卡</b></div></div>
-              <div class="scene-foot"><span>一餐营养参考 · 示例</span><b>02 / 03</b></div>
-            </section>
-            <section class="scene scene-three" aria-label="第三幕：同步应用与中国上市日期" aria-hidden="true">
-              <div class="scene-top"><div class="feed-nav"><span>关注</span><b>推荐</b><span>同城</span></div><button class="video-search" aria-label="搜索"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4" stroke-linecap="round"/></svg></button></div>
-              <h2 class="film-title">每一餐，<br><em>同步随行。</em></h2><p class="film-sub">Luxias 应用 × 微信小程序</p>
-              <div class="phone"><div class="phone-screen"><div class="phone-head"><span>LUXIAS</span><span>•••</span></div><div class="phone-date">今日 · 我的餐盘</div><div class="phone-meal"></div><div class="phone-info"><b>680 <small>千卡</small></b><small>热量 · 一餐参考</small></div><div class="phone-bars"><i></i><i></i><i></i></div><div class="phone-info"><small>蛋白质 22 克 · 碳水 62 克</small></div></div></div>
-              <div class="sync-tag">微信<br>小程序</div><div class="launch-date"><small>跨境电商 · 正式登陆中国</small><strong>2027年9月1日</strong><span>关注 Luxias，获取开售消息</span></div>
-              <div class="scene-foot"><span>LUXIAS · CHINA</span><b>03 / 03</b></div>
-            </section>
+    <section class="panel mb-5 p-5 sm:p-6" aria-labelledby="level-heading">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="eyebrow mb-1">01 / Ton profil</p>
+          <h2 id="level-heading" class="text-lg font-extrabold">Choisis ton niveau</h2>
+        </div>
+        <span class="rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold text-zinc-400">Enregistré sur cet appareil</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Niveau sportif">
+        <button class="level-btn" type="button" data-level="beginner" aria-pressed="false">Débutant</button>
+        <button class="level-btn" type="button" data-level="intermediate" aria-pressed="false">Intermédiaire</button>
+        <button class="level-btn" type="button" data-level="advanced" aria-pressed="false">Avancé</button>
+      </div>
+      <p id="level-hint" class="mt-3 text-xs leading-5 text-zinc-500"></p>
+    </section>
 
-            <div class="action-rail" aria-label="视频互动"><div class="creator-avatar">LX<button class="follow-dot" id="follow-dot" type="button" aria-label="关注 Luxias" aria-pressed="false">+</button></div>
-              <button class="action like-action" id="like-action" type="button" aria-label="点赞" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.8 8.6c0 4.1-8.8 10-8.8 10S3.2 12.7 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></svg><small id="like-count">1.2万</small></button>
-              <button class="action" type="button" aria-label="评论"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.2 8.2 0 0 1-8.5 8 9.8 9.8 0 0 1-4.1-.9L3 20l1.5-4.2a7.5 7.5 0 0 1-1-3.8 8.2 8.2 0 0 1 8.5-8 8.2 8.2 0 0 1 8.5 7.5Z"/></svg><small>326</small></button>
-              <button class="action save-action" id="save-action" type="button" aria-label="收藏" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/></svg><small id="save-label">收藏</small></button>
-              <button class="action" id="share-action" type="button" aria-label="分享"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="m10.1 13.9 5-5"/></svg><small>分享</small></button>
+    <section class="panel mb-5 p-5 sm:p-6" aria-labelledby="generator-heading">
+      <div class="mb-4">
+        <p class="eyebrow mb-1">02 / Programme du jour</p>
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="generator-heading" class="text-lg font-extrabold">Choisis ta séance</h2>
+            <p class="mt-1 text-xs text-zinc-500">Une séance complète ajustée à ton niveau.</p>
+          </div>
+          <span class="text-xs font-bold text-zinc-500"><span id="exercise-count">0</span> EXERCICES</span>
+        </div>
+      </div>
+      <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Catégorie de séance">
+        <button class="group-btn px-2 text-xs sm:text-sm" type="button" data-group="push" aria-pressed="true">Pecs / Épaules / Triceps</button>
+        <button class="group-btn px-2 text-xs sm:text-sm" type="button" data-group="pull" aria-pressed="false">Dos / Biceps</button>
+        <button class="group-btn px-2 text-xs sm:text-sm" type="button" data-group="posterior" aria-pressed="false">Ischios / Fessiers</button>
+        <button class="group-btn px-2 text-xs sm:text-sm" type="button" data-group="quads" aria-pressed="false">Quads (Quadriceps)</button>
+        <button class="group-btn px-2 text-xs sm:text-sm" type="button" data-group="full" aria-pressed="false">Full Body</button>
+        <button class="group-btn px-2 text-xs sm:text-sm" type="button" data-group="core" aria-pressed="false">Cardio / Abdos</button>
+      </div>
+      <div class="mb-4 rounded-2xl border border-white/[.07] bg-black/20 p-3">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-zinc-300">Nombre d'exercices</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-600">4 à 9 mouvements</span>
+        </div>
+        <div class="grid grid-cols-6 gap-2" role="group" aria-label="Nombre d'exercices dans la séance">
+          <button class="group-btn text-sm" type="button" data-count="4" aria-pressed="false">4</button>
+          <button class="group-btn text-sm" type="button" data-count="5" aria-pressed="true">5</button>
+          <button class="group-btn text-sm" type="button" data-count="6" aria-pressed="false">6</button>
+          <button class="group-btn text-sm" type="button" data-count="7" aria-pressed="false">7</button>
+          <button class="group-btn text-sm" type="button" data-count="8" aria-pressed="false">8</button>
+          <button class="group-btn text-sm" type="button" data-count="9" aria-pressed="false">9</button>
+        </div>
+      </div>
+      <button id="generate-btn" class="primary-btn w-full px-5 sm:w-auto sm:min-w-64" type="button">
+        <span aria-hidden="true">↻</span> Générer une séance
+      </button>
+    </section>
+
+    <section class="panel mb-8 overflow-hidden" aria-labelledby="quick-heading">
+      <div class="grid gap-0 md:grid-cols-[.9fr_1.1fr]">
+        <div class="p-5 sm:p-6">
+          <p class="eyebrow mb-1">Plan B express</p>
+          <h2 id="quick-heading" class="text-lg font-extrabold">Plan B Express</h2>
+          <p class="mt-1 max-w-md text-sm leading-5 text-zinc-400">Choisis un exercice de la base et trouve trois options adaptées avec un autre matériel.</p>
+        </div>
+        <form id="quick-form" class="flex flex-col gap-2 border-t border-white/[.07] bg-white/[.02] p-4 sm:flex-row sm:items-center sm:border-l sm:border-t-0 sm:p-5">
+          <label class="sr-only" for="quick-input">Nom d'un exercice à remplacer</label>
+          <input id="quick-input" list="exercise-list" autocomplete="off" type="search" placeholder="Ex. développé couché, squat…" class="focus-ring min-h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0b100d] px-4 text-sm text-white placeholder:text-zinc-600">
+          <datalist id="exercise-list"></datalist>
+          <button class="min-h-12 rounded-xl border border-sky-400/30 bg-sky-400/[.08] px-5 font-extrabold text-sky-300 hover:bg-sky-400/[.15]" type="submit">Trouver 3 options</button>
+        </form>
+      </div>
+      <div id="quick-results" class="hidden border-t border-white/[.07] px-5 py-4 sm:px-6" aria-live="polite"></div>
+    </section>
+
+    <section id="recovery-module" class="panel mb-8 p-5 sm:p-6" aria-labelledby="recovery-heading">
+      <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="eyebrow mb-1">Récupération & fatigue</p>
+          <h2 id="recovery-heading" class="text-lg font-extrabold">État des groupes musculaires</h2>
+          <p class="mt-1 max-w-2xl text-xs leading-5 text-zinc-500">Repères estimatifs enregistrés sur cet appareil, selon ton niveau et les séries validées.</p>
+        </div>
+        <span class="rounded-full border border-white/10 px-3 py-1.5 text-[10px] font-semibold text-zinc-500">Vert : disponible · Bleu : récupération</span>
+      </div>
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_230px]">
+        <div class="rounded-2xl border border-white/[.07] bg-black/20 p-2 sm:p-4">
+          <svg id="muscle-heatmap" class="mx-auto block w-full max-w-[560px]" viewBox="0 0 460 460" role="group" aria-label="Heatmap musculaire interactive, vues de face et de dos">
+            <text x="115" y="20" text-anchor="middle" fill="#a1a1aa" font-size="11" font-weight="800" letter-spacing="1.4">FACE</text>
+            <text x="345" y="20" text-anchor="middle" fill="#a1a1aa" font-size="11" font-weight="800" letter-spacing="1.4">DOS</text>
+            <g aria-label="Silhouette de face">
+              <circle class="body-base" cx="115" cy="43" r="17" />
+              <path class="body-base" d="M106 61 L124 61 L127 76 Q145 77 154 90 L148 111 L140 104 L145 151 Q148 174 140 193 L146 217 L136 229 L115 235 L94 229 L84 217 L90 193 Q82 174 85 151 L90 104 L82 111 L76 90 Q85 77 103 76 Z" />
+              <path class="body-limb-outline" d="M82 91 Q68 104 62 126 L53 159 L47 185 M148 91 Q162 104 168 126 L177 159 L183 185" />
+              <path class="body-limb" d="M82 91 Q68 104 62 126 L53 159 L47 185 M148 91 Q162 104 168 126 L177 159 L183 185" />
+              <path class="body-limb-outline" d="M101 226 Q94 254 96 282 L101 319 L98 371 L96 411 M129 226 Q136 254 134 282 L129 319 L132 371 L134 411" />
+              <path class="body-limb" d="M101 226 Q94 254 96 282 L101 319 L98 371 L96 411 M129 226 Q136 254 134 282 L129 319 L132 371 L134 411" />
+              <g class="muscle-zone" data-zone-key="shoulders" tabindex="0" role="button" aria-label="Épaules, face">
+                <ellipse cx="84" cy="91" rx="12" ry="14" /><ellipse cx="146" cy="91" rx="12" ry="14" />
+              </g>
+              <g class="muscle-zone" data-zone-key="chest" tabindex="0" role="button" aria-label="Pectoraux">
+                <path d="M94 91 Q103 84 113 91 L112 109 Q103 115 94 108 Z" /><path d="M117 91 Q127 84 136 91 L136 108 Q127 115 118 109 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="biceps" tabindex="0" role="button" aria-label="Biceps, face">
+                <path d="M64 117 Q70 110 77 115 L72 145 Q68 151 61 147 Z" /><path d="M153 115 Q160 110 166 117 L169 147 Q162 151 158 145 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="forearms" tabindex="0" role="button" aria-label="Avant-bras, face">
+                <path d="M55 151 Q61 148 67 153 L57 181 Q53 186 47 182 Z" /><path d="M163 153 Q169 148 175 151 L183 182 Q177 186 173 181 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="core" tabindex="0" role="button" aria-label="Abdos et obliques">
+                <path d="M105 117 L114 118 L113 143 L105 143 Z M117 118 L126 117 L126 143 L117 143 Z M105 146 L113 146 L113 170 L105 170 Z M117 146 L126 146 L126 170 L117 170 Z M105 173 L113 173 L112 194 L103 192 Z M118 173 L126 173 L127 192 L118 194 Z" />
+                <path d="M91 119 Q98 119 101 126 L98 157 L91 171 Q87 154 89 136 Z M139 119 Q132 119 129 126 L132 157 L139 171 Q143 154 141 136 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="hipFlexors" tabindex="0" role="button" aria-label="Fléchisseurs de hanche">
+                <path d="M96 197 Q105 195 112 200 L110 222 L98 226 L91 216 Z" /><path d="M134 197 Q125 195 118 200 L120 222 L132 226 L139 216 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="abductors" tabindex="0" role="button" aria-label="Abducteurs">
+                <path d="M91 218 Q99 220 103 231 L99 264 L92 270 L86 247 Z" /><path d="M139 218 Q131 220 127 231 L131 264 L138 270 L144 247 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="quads" tabindex="0" role="button" aria-label="Quadriceps, face">
+                <path d="M101 233 Q110 232 113 239 L109 276 L105 308 L99 316 L94 281 Z" /><path d="M129 233 Q120 232 117 239 L121 276 L125 308 L131 316 L136 281 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="adductors" tabindex="0" role="button" aria-label="Adducteurs">
+                <path d="M112 238 L117 241 L116 294 L111 302 L108 270 Z" /><path d="M118 241 L123 238 L127 270 L124 302 L119 294 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="calves" tabindex="0" role="button" aria-label="Mollets, face">
+                <path d="M99 322 Q105 317 109 324 L107 360 L103 382 L98 374 Z" /><path d="M131 322 Q125 317 121 324 L123 360 L127 382 L132 374 Z" />
+              </g>
+            </g>
+            <g transform="translate(230 0)" aria-label="Silhouette de dos">
+              <circle class="body-base" cx="115" cy="43" r="17" />
+              <path class="body-base" d="M106 61 L124 61 L127 76 Q145 77 154 90 L148 111 L140 104 L145 151 Q148 174 140 193 L146 217 L136 229 L115 235 L94 229 L84 217 L90 193 Q82 174 85 151 L90 104 L82 111 L76 90 Q85 77 103 76 Z" />
+              <path class="body-limb-outline" d="M82 91 Q68 104 62 126 L53 159 L47 185 M148 91 Q162 104 168 126 L177 159 L183 185" />
+              <path class="body-limb" d="M82 91 Q68 104 62 126 L53 159 L47 185 M148 91 Q162 104 168 126 L177 159 L183 185" />
+              <path class="body-limb-outline" d="M101 226 Q94 254 96 282 L101 319 L98 371 L96 411 M129 226 Q136 254 134 282 L129 319 L132 371 L134 411" />
+              <path class="body-limb" d="M101 226 Q94 254 96 282 L101 319 L98 371 L96 411 M129 226 Q136 254 134 282 L129 319 L132 371 L134 411" />
+              <g class="muscle-zone" data-zone-key="shoulders" tabindex="0" role="button" aria-label="Épaules arrière, dos">
+                <ellipse cx="84" cy="91" rx="12" ry="14" /><ellipse cx="146" cy="91" rx="12" ry="14" />
+              </g>
+              <g class="muscle-zone" data-zone-key="traps" tabindex="0" role="button" aria-label="Trapèzes">
+                <path d="M106 76 L115 82 L124 76 L139 89 L132 108 L115 116 L98 108 L91 89 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="back" tabindex="0" role="button" aria-label="Dos et dorsaux">
+                <path d="M94 111 Q104 113 112 119 L109 166 L101 188 L91 171 L87 137 Z" /><path d="M136 111 Q126 113 118 119 L121 166 L129 188 L139 171 L143 137 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="triceps" tabindex="0" role="button" aria-label="Triceps, dos">
+                <path d="M61 116 Q68 109 76 115 L71 146 Q67 152 60 147 Z" /><path d="M154 115 Q162 109 169 116 L170 147 Q163 152 159 146 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="forearms" tabindex="0" role="button" aria-label="Avant-bras, dos">
+                <path d="M54 151 Q61 148 67 153 L57 181 Q53 186 47 182 Z" /><path d="M163 153 Q169 148 175 151 L183 182 Q177 186 173 181 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="glutes" tabindex="0" role="button" aria-label="Fessiers">
+                <path d="M94 194 Q104 190 114 199 L113 226 Q104 234 95 226 L89 211 Z" /><path d="M136 194 Q126 190 116 199 L117 226 Q126 234 135 226 L141 211 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="hamstrings" tabindex="0" role="button" aria-label="Ischio-jambiers, dos">
+                <path d="M99 233 Q108 231 113 238 L109 275 L105 308 L99 316 L94 281 Z" /><path d="M131 233 Q122 231 117 238 L121 275 L125 308 L131 316 L136 281 Z" />
+              </g>
+              <g class="muscle-zone" data-zone-key="calves" tabindex="0" role="button" aria-label="Mollets, dos">
+                <path d="M99 322 Q105 317 109 324 L107 360 L103 382 L98 374 Z" /><path d="M131 322 Q125 317 121 324 L123 360 L127 382 L132 374 Z" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div id="heatmap-detail" class="rounded-2xl border border-white/[.07] bg-black/20 p-4" aria-live="polite"></div>
+          <div class="rounded-2xl border border-white/[.07] bg-black/20 p-4">
+            <p class="text-xs font-extrabold">Solicitation de la séance</p>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-[10px] font-semibold text-zinc-400">
+              <span class="flex items-center gap-2"><i class="h-3 w-3 rounded-full bg-zinc-700"></i>Non sollicité</span>
+              <span class="flex items-center gap-2"><i class="h-3 w-3 rounded-full bg-green-500"></i>Léger</span>
+              <span class="flex items-center gap-2"><i class="h-3 w-3 rounded-full bg-yellow-400"></i>Modéré</span>
+              <span class="flex items-center gap-2"><i class="h-3 w-3 rounded-full bg-red-500"></i>Élevé</span>
             </div>
-            <div class="video-caption"><div class="author-line">Luxias官方 <span class="verified">✦</span></div><p>一眼看懂你的餐盘，无需手动记录。训练之后，日常之中，轻松查看一餐营养信息。</p><p class="hashtags">#运动营养 #健身日常 #智能眼镜</p></div>
-            <div class="music-line"><span>♫</span> Luxias 原创 · 一餐新视角</div>
-            <div class="bottom-app-nav"><span>首页</span><span>朋友</span><span style="font-size:17px;font-weight:700">＋</span><span>消息</span><b>我</b></div>
-            <button class="play-button" id="play-overlay" type="button" aria-label="播放视频"><svg viewBox="0 0 20 20"><path d="M6 3.7c0-.8.9-1.3 1.6-.8l9 5.8a1.5 1.5 0 0 1 0 2.6l-9 5.8c-.7.5-1.6 0-1.6-.8V3.7Z"/></svg></button>
           </div>
-          <div class="timeline"><div class="timeline-top"><button class="play-small" id="play-small" type="button" aria-label="播放"><svg viewBox="0 0 20 20"><path d="M6 3.7c0-.8.9-1.3 1.6-.8l9 5.8a1.5 1.5 0 0 1 0 2.6l-9 5.8c-.7.5-1.6 0-1.6-.8V3.7Z"/></svg></button><span class="time" id="time">00:00 / 00:12</span><div class="progress" id="progress" role="slider" aria-label="视频进度" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" tabindex="0"><div class="progress-fill" id="progress-fill"></div></div></div>
-            <div class="scene-picks" role="group" aria-label="按视频场景跳转"><button class="scene-pick active" data-start="0" type="button" aria-pressed="true"><b>01 · 开场</b><small>00:00—00:03</small></button><button class="scene-pick" data-start="3" type="button" aria-pressed="false"><b>02 · 用餐场景</b><small>00:03—00:08</small></button><button class="scene-pick" data-start="8" type="button" aria-pressed="false"><b>03 · 上市信息</b><small>00:08—00:12</small></button></div>
-          </div>
-        </article>
-      </section>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-zinc-500">Valide les séries sur les cartes d’exercice : la silhouette se colore en temps réel. Clique ou sélectionne au clavier une zone pour voir ses séries et son délai de réparation.</p>
+      <div id="recovery-grid" class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-live="polite"></div>
+      <div id="recovery-alert" class="mt-4 hidden rounded-2xl border border-rose-400/25 bg-rose-400/[.06] p-4" role="alert" aria-live="assertive">
+        <p class="text-xs font-black uppercase tracking-wider text-rose-300">Avis coach · récupération incomplète</p>
+        <p id="recovery-alert-copy" class="mt-2 text-sm leading-6 text-zinc-300"></p>
+        <button id="recovery-pivot-btn" class="mt-3 min-h-11 rounded-xl bg-sky-400 px-4 text-sm font-black text-sky-950" type="button">Pivoter vers un autre groupe</button>
+      </div>
+      <p class="mt-3 text-[10px] leading-5 text-zinc-600">Ces délais sont des repères prudents, pas un diagnostic. La récupération varie avec le sommeil, l’effort, l’expérience et les douleurs ressenties.</p>
+    </section>
 
-      <aside class="creator-card" id="caption" aria-labelledby="caption-heading">
-        <div class="creator-head"><div class="creator-headline"><h2 id="caption-heading">抖音发布文案</h2><span class="platform-badge">DOUYIN · 抖音</span></div><p>中国版 TikTok · 简体中文 · 可编辑复制</p></div>
-        <div class="lang-switch" role="group" aria-label="文案语言"><button id="tab-zh" type="button" aria-pressed="true">中文发布文案</button><button id="tab-fr" type="button" aria-pressed="false">Repères FR</button></div>
-        <div id="zh-panel"><label class="copy-row" for="caption-text"><span>发布文案</span><span class="count" id="count">0 字</span></label><textarea class="caption-text" id="caption-text" lang="zh-Hans" spellcheck="false" aria-label="可编辑的中文抖音发布文案"></textarea></div>
-        <div class="fr-copy" id="fr-panel" lang="fr" hidden><h3>Traduction de la légende</h3><p>🏃 Après l’entraînement comme au quotidien, découvrez votre assiette d’un regard. Avec les lunettes intelligentes Luxias, consultez calories, protéines, glucides et lipides, sans saisie manuelle.</p><p>Synchronisation avec l’application Luxias et le mini-programme WeChat. Arrivée officielle en Chine le 1er septembre 2027 via le e-commerce transfrontalier.</p><p>Abonnez-vous à Luxias pour suivre les prochaines étapes.</p><h3>Repères de la vidéo</h3><ol><li><b>0–3 s :</b> accroche et scan du repas.</li><li><b>3–8 s :</b> post-entraînement, bol et nouilles du quotidien ; quatre repères nutritionnels.</li><li><b>8–12 s :</b> app Luxias, mini-programme WeChat et date de lancement.</li></ol><p>Les valeurs sont illustratives. Texte descriptif, sans allégation médicale.</p></div>
-        <button class="copy-button" id="copy-button" type="button"><svg viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="9" height="10" rx="1.5"/><path d="M12.5 6.5v-2A1.5 1.5 0 0 0 11 3H5A1.5 1.5 0 0 0 3.5 4.5v8A1.5 1.5 0 0 0 5 14h1.5"/></svg><span id="copy-label">复制文案 / Copier</span></button>
-        <p class="helper">关注 Luxias 官方账号，获取开售消息与后续进展。<br>营养数值仅作示意 · 不含医疗功效宣称</p>
-        <div class="right-notes"><b>平台识别：</b>这是抖音竖屏信息流预览（Douyin，中国版 TikTok）。右侧互动栏、顶部推荐标签与底部导航采用短视频信息流结构。</div>
-      </aside>
-    </main>
+    <section aria-labelledby="session-heading">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="eyebrow mb-1">03 / À toi de jouer</p>
+          <h2 id="session-heading" class="text-xl font-black sm:text-2xl">Ta séance</h2>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[.035] px-3 py-2 text-right">
+          <span class="block text-[10px] font-bold tracking-wider text-zinc-500">TONNAGE VALIDÉ</span>
+          <span id="live-tonnage" class="text-sm font-black text-sky-400">0 kg</span>
+        </div>
+      </div>
+      <div id="workout-list" class="grid gap-3" aria-live="polite"></div>
+      <p class="mt-4 text-center text-[11px] leading-5 text-zinc-600">Ajuste le poids et les répétitions au réalisé. Les reps préremplies correspondent au milieu de la recommandation.</p>
+    </section>
+  </main>
+
+  <div id="toast-region" class="pointer-events-none fixed left-1/2 top-4 z-[70] w-[calc(100%-32px)] max-w-sm -translate-x-1/2" aria-live="polite"></div>
+
+  <div id="timer-dock" class="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#09090b]/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
+    <div class="shell">
+      <div id="timer-widget" class="rounded-2xl border border-white/[.08] bg-zinc-900/95 px-3 py-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-black uppercase tracking-widest text-zinc-500">Repos</span>
+            <output id="timer-display" class="min-w-[62px] font-mono text-xl font-black tabular-nums text-sky-400" aria-live="off">01:30</output>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="timer-minus" class="step-btn h-9 w-9 text-sm" type="button" aria-label="Retirer 10 secondes">−10</button>
+            <button id="timer-toggle" class="min-h-10 min-w-[94px] rounded-xl bg-sky-500 px-3 text-xs font-black text-sky-950" type="button">Démarrer</button>
+            <button id="timer-reset" class="step-btn h-9 w-9 text-base" type="button" aria-label="Réinitialiser le chronomètre">↺</button>
+            <button id="timer-plus" class="step-btn h-9 w-9 text-sm" type="button" aria-label="Ajouter 10 secondes">+10</button>
+          </div>
+        </div>
+        <p id="timer-status" class="sr-only" aria-live="assertive"></p>
+        <div class="mt-2 flex items-center gap-2 overflow-x-auto pb-0.5" aria-label="Durées de repos rapides">
+          <span class="shrink-0 text-[10px] font-bold text-zinc-600">RAPIDE</span>
+          <button class="timer-preset rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-bold text-zinc-400 hover:border-sky-400/50 hover:text-sky-300" data-seconds="30" type="button">30 s</button>
+          <button class="timer-preset rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-bold text-zinc-400 hover:border-sky-400/50 hover:text-sky-300" data-seconds="60" type="button">1 min</button>
+          <button class="timer-preset rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-bold text-zinc-400 hover:border-sky-400/50 hover:text-sky-300" data-seconds="90" type="button">1 min 30</button>
+          <button class="timer-preset rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-bold text-zinc-400 hover:border-sky-400/50 hover:text-sky-300" data-seconds="120" type="button">2 min</button>
+          <button class="timer-preset rounded-lg border border-white/10 px-2.5 py-1 text-[11px] font-bold text-zinc-400 hover:border-sky-400/50 hover:text-sky-300" data-seconds="180" type="button">3 min</button>
+          <label class="ml-auto flex shrink-0 items-center gap-1 text-[10px] font-semibold text-zinc-500">Libre
+            <input id="timer-custom" type="number" min="1" max="3599" step="1" value="90" aria-label="Temps de repos personnalisé en secondes" class="w-14 rounded-lg border border-white/10 bg-black/30 px-2 py-1 text-center text-xs text-white">
+            <span>s</span>
+          </label>
+          <button id="timer-apply" class="shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-sky-400 hover:bg-sky-400/10" type="button">Régler</button>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-3">
+        <p id="footer-status" class="hidden min-w-0 flex-1 truncate text-xs font-bold text-zinc-400 sm:block">Ta séance t'attend</p>
+        <button id="finish-btn" class="primary-btn min-h-12 w-full px-4 text-sm sm:ml-auto sm:w-auto sm:min-w-60" type="button" disabled>
+          Terminer ma séance <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
   </div>
-  <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="victory-modal" class="dialog-backdrop fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="panel relative my-auto w-full max-w-lg overflow-hidden p-6 shadow-2xl sm:p-8">
+      <button id="close-modal" class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/10 text-xl text-zinc-400 hover:text-white" type="button" aria-label="Fermer">×</button>
+      <p class="eyebrow mb-2">Bilan de séance</p>
+      <h2 id="victory-title" class="text-2xl font-black">Résumé de ta performance</h2>
+      <div class="mt-5 rounded-2xl border border-sky-400/20 bg-sky-400/[.06] p-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-zinc-500">Tonnage total</p>
+        <p id="victory-total" class="mt-1 text-4xl font-black tracking-tight text-sky-400">0 kg</p>
+        <p id="victory-copy" class="mt-2 text-sm text-zinc-400"></p>
+      </div>
+      <section class="mt-6" aria-labelledby="muscle-summary-heading">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h3 id="muscle-summary-heading" class="text-sm font-extrabold">Séries par groupe musculaire</h3>
+          <span id="total-sets-label" class="text-xs font-semibold text-zinc-500"></span>
+        </div>
+        <div id="muscle-summary" class="grid gap-2 sm:grid-cols-2"></div>
+        <p class="mt-3 text-[11px] leading-5 text-zinc-500">Tonnage = séries validées × répétitions saisies × poids utilisé (× 2 si les reps sont indiquées par côté). Une série polyarticulaire est comptée pour chaque muscle sollicité. Les exercices chronométrés ou à distance figurent dans le détail des séries, mais pas dans le tonnage en kg.</p>
+      </section>
+      <section class="mt-6" aria-labelledby="recovery-summary-heading">
+        <h3 id="recovery-summary-heading" class="mb-3 text-sm font-extrabold">Récupération estimée après cette séance</h3>
+        <div id="recovery-finish-summary" class="grid gap-2 sm:grid-cols-2"></div>
+      </section>
+      <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+        <button id="modal-close-cta" class="primary-btn w-full px-4" type="button">Fermer le bilan</button>
+        <button id="modal-new-session" class="min-h-14 w-full rounded-[15px] border border-white/10 bg-white/[.04] px-4 font-bold text-zinc-300 hover:bg-white/[.08]" type="button">Générer une autre séance</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const defaultCaption = `🏃 训练之后，日常之中，让每一餐清晰可见。
+    "use strict";
+    const EXERCISES = [
+      {id:"bench",name:"Développé couché barre",group:"push",muscles:["Pectoraux","Triceps","Épaules"],level:"beginner",equipment:"Barre + banc",sets:3,reps:"8–12",weight:50,alternatives:["db-bench","chest-machine"],icon:"🏋️"},
+      {id:"db-bench",name:"Développé couché haltères",group:"push",muscles:["Pectoraux","Triceps"],level:"beginner",equipment:"Haltères + banc",sets:3,reps:"8–12",weight:20,alternatives:["bench","chest-machine"],icon:"💪"},
+      {id:"incline-db",name:"Développé incliné haltères",group:"push",muscles:["Haut des pectoraux","Triceps","Épaules"],level:"beginner",equipment:"Haltères + banc incliné",sets:3,reps:"8–12",weight:16,alternatives:["incline-machine","incline-pushup"],icon:"📐"},
+      {id:"incline-machine",name:"Développé incliné guidé",group:"push",muscles:["Haut des pectoraux","Triceps"],level:"intermediate",equipment:"Machine convergente",sets:3,reps:"8–12",weight:35,alternatives:["incline-db","cable-fly"],icon:"⚙️"},
+      {id:"incline-pushup",name:"Pompes inclinées",group:"push",muscles:["Pectoraux","Triceps","Épaules"],level:"beginner",equipment:"Banc",sets:3,reps:"10–15",weight:25,alternatives:["db-bench","chest-machine"],icon:"🔻"},
+      {id:"chest-machine",name:"Presse pectorale",group:"push",muscles:["Pectoraux","Triceps"],level:"beginner",equipment:"Machine guidée",sets:3,reps:"10–12",weight:40,alternatives:["bench","cable-fly"],icon:"🦾"},
+      {id:"cable-fly",name:"Cable fly (écartés à la poulie)",group:"push",muscles:["Pectoraux"],level:"intermediate",equipment:"Poulies",sets:3,reps:"12–15",weight:12.5,alternatives:["pec-deck","db-fly"],icon:"🪽"},
+      {id:"pec-deck",name:"Butterfly (Pec deck)",group:"push",muscles:["Pectoraux"],level:"beginner",equipment:"Pec deck",sets:3,reps:"12–15",weight:35,alternatives:["cable-fly","db-fly"],icon:"🦋"},
+      {id:"db-fly",name:"Écartés couchés haltères",group:"push",muscles:["Pectoraux"],level:"intermediate",equipment:"Haltères + banc",sets:3,reps:"10–12",weight:10,alternatives:["cable-fly","pec-deck"],icon:"🪽"},
+      {id:"shoulder-db",name:"Développé épaules haltères",group:"push",muscles:["Épaules","Triceps"],level:"beginner",equipment:"Haltères + banc",sets:3,reps:"8–12",weight:14,alternatives:["shoulder-bar","shoulder-machine"],icon:"🙆"},
+      {id:"shoulder-bar",name:"Développé militaire",group:"push",muscles:["Épaules","Triceps"],level:"intermediate",equipment:"Barre",sets:3,reps:"6–10",weight:30,alternatives:["shoulder-db","shoulder-machine"],icon:"🏋️"},
+      {id:"shoulder-machine",name:"Presse épaules",group:"push",muscles:["Épaules","Triceps"],level:"beginner",equipment:"Machine guidée",sets:3,reps:"10–12",weight:25,alternatives:["shoulder-db","shoulder-bar"],icon:"⚙️"},
+      {id:"lateral-db",name:"Élévations latérales",group:"push",muscles:["Épaules"],level:"beginner",equipment:"Haltères",sets:3,reps:"12–15",weight:6,alternatives:["lateral-cable","lateral-machine"],icon:"↗️"},
+      {id:"lateral-cable",name:"Élévations latérales à la poulie",group:"push",muscles:["Épaules"],level:"intermediate",equipment:"Poulie basse",sets:3,reps:"12–15",weight:5,alternatives:["lateral-db","lateral-machine"],icon:"🔗"},
+      {id:"lateral-machine",name:"Élévations latérales guidées",group:"push",muscles:["Épaules"],level:"beginner",equipment:"Machine épaules",sets:3,reps:"12–15",weight:20,alternatives:["lateral-db","lateral-cable"],icon:"⚙️"},
+      {id:"triceps-rope",name:"Extension triceps corde",group:"push",muscles:["Triceps"],level:"beginner",equipment:"Poulie + corde",sets:3,reps:"10–15",weight:20,alternatives:["dips","close-grip"],icon:"🪢"},
+      {id:"overhead-triceps",name:"Extension triceps au-dessus de la tête",group:"push",muscles:["Triceps"],level:"beginner",equipment:"Haltère",sets:3,reps:"10–12",weight:12,alternatives:["triceps-rope","close-grip"],icon:"🙌"},
+      {id:"dips",name:"Dips assistés",group:"push",muscles:["Triceps","Pectoraux","Épaules"],level:"intermediate",equipment:"Barres parallèles",sets:3,reps:"6–12",weight:20,alternatives:["triceps-rope","close-grip"],icon:"⬇️"},
+      {id:"close-grip",name:"Développé serré",group:"push",muscles:["Triceps","Pectoraux"],level:"advanced",equipment:"Barre + banc",sets:3,reps:"6–10",weight:40,alternatives:["triceps-rope","dips"],icon:"✊"},
+      {id:"high-low-fly",name:"High to low fly",group:"push",muscles:["Pectoraux","Triceps"],level:"intermediate",equipment:"Poulies hautes",sets:3,reps:"10–15",weight:10,alternatives:["cable-fly","pec-deck"],icon:"↘️"},
 
-戴上 Luxias 智能眼镜，一眼查看一餐中的热量、蛋白质、碳水和脂肪，无需手动记录。
+      {id:"barbell-row",name:"Rowing barre",group:"pull",muscles:["Dos","Biceps"],level:"intermediate",equipment:"Barre",sets:3,reps:"8–12",weight:40,alternatives:["cable-row","chest-row"],icon:"🚣"},
+      {id:"lat-pulldown",name:"Tirage vertical poitrine",group:"pull",muscles:["Dos","Biceps"],level:"beginner",equipment:"Poulie haute",sets:3,reps:"8–12",weight:40,alternatives:["assisted-pullup","one-arm-row"],icon:"⬇️"},
+      {id:"cable-row",name:"Tirage horizontal assis à la poulie",group:"pull",muscles:["Dos","Biceps"],level:"beginner",equipment:"Poulie basse",sets:3,reps:"10–12",weight:35,alternatives:["barbell-row","chest-row"],icon:"🔗"},
+      {id:"one-arm-row",name:"Rowing unilatéral haltère",group:"pull",muscles:["Dos","Biceps"],level:"beginner",equipment:"Haltère + banc",sets:3,reps:"10–12",weight:18,alternatives:["cable-row","chest-row"],icon:"💪"},
+      {id:"chest-row",name:"Rowing poitrine appuyée",group:"pull",muscles:["Dos","Biceps"],level:"intermediate",equipment:"Machine guidée",sets:3,reps:"8–12",weight:35,alternatives:["one-arm-row","cable-row"],icon:"⚙️"},
+      {id:"face-pull",name:"Face pull",group:"pull",muscles:["Haut du dos","Épaules arrière"],level:"beginner",equipment:"Poulie + corde",sets:3,reps:"12–15",weight:15,alternatives:["reverse-fly","band-pull"],icon:"🪢"},
+      {id:"reverse-fly",name:"Arrière d'épaule (Oiseau / Reverse fly)",group:"pull",muscles:["Haut du dos","Épaules arrière"],level:"beginner",equipment:"Pec deck inversé",sets:3,reps:"12–15",weight:25,alternatives:["face-pull","band-pull"],icon:"🪽"},
+      {id:"band-pull",name:"Écarté élastique",group:"pull",muscles:["Haut du dos","Épaules arrière"],level:"beginner",equipment:"Élastique",sets:3,reps:"15–20",weight:8,alternatives:["face-pull","reverse-fly"],icon:"〰️"},
+      {id:"assisted-pullup",name:"Tractions assistées",group:"pull",muscles:["Dos","Biceps"],level:"intermediate",equipment:"Machine à tractions",sets:3,reps:"6–10",weight:25,alternatives:["lat-pulldown","one-arm-row"],icon:"🧗"},
+      {id:"barbell-curl",name:"Curl barre",group:"pull",muscles:["Biceps"],level:"beginner",equipment:"Barre EZ",sets:3,reps:"8–12",weight:20,alternatives:["hammer-curl","preacher-curl"],icon:"💪"},
+      {id:"hammer-curl",name:"Curl marteau",group:"pull",muscles:["Biceps","Avant-bras"],level:"beginner",equipment:"Haltères",sets:3,reps:"10–12",weight:10,alternatives:["barbell-curl","preacher-curl"],icon:"🔨"},
+      {id:"preacher-curl",name:"Curl pupitre",group:"pull",muscles:["Biceps"],level:"beginner",equipment:"Machine pupitre",sets:3,reps:"10–12",weight:20,alternatives:["barbell-curl","hammer-curl"],icon:"⚙️"},
 
-与 Luxias 应用及微信小程序同步，轻松回看每一餐的营养信息。
+      {id:"squat",name:"Squat barre",group:"quads",muscles:["Quadriceps","Fessiers","Abdos"],level:"intermediate",equipment:"Barre + rack",sets:3,reps:"6–10",weight:50,alternatives:["leg-press","goblet-squat"],icon:"🦵"},
+      {id:"leg-press",name:"Presse à cuisses",group:"quads",muscles:["Quadriceps","Fessiers"],level:"beginner",equipment:"Presse à cuisses",sets:3,reps:"10–12",weight:100,alternatives:["squat","hack-squat"],icon:"⚙️"},
+      {id:"goblet-squat",name:"Squat goblet",group:"quads",muscles:["Quadriceps","Fessiers","Abdos"],level:"beginner",equipment:"Haltère ou kettlebell",sets:3,reps:"10–12",weight:16,alternatives:["squat","leg-press"],icon:"🏆"},
+      {id:"hack-squat",name:"Hack squat",group:"quads",muscles:["Quadriceps","Fessiers"],level:"intermediate",equipment:"Machine hack squat",sets:3,reps:"8–12",weight:60,alternatives:["leg-press","goblet-squat"],icon:"⚙️"},
+      {id:"rdl",name:"Soulevé de terre roumain",group:"posterior",muscles:["Ischio-jambiers","Fessiers","Dos"],level:"intermediate",equipment:"Barre",sets:3,reps:"8–12",weight:45,alternatives:["db-rdl","leg-curl"],icon:"🏋️"},
+      {id:"db-rdl",name:"Soulevé de terre roumain haltères",group:"posterior",muscles:["Ischio-jambiers","Fessiers"],level:"beginner",equipment:"Haltères",sets:3,reps:"10–12",weight:16,alternatives:["rdl","leg-curl"],icon:"💪"},
+      {id:"leg-curl",name:"Leg curl assis",group:"posterior",muscles:["Ischio-jambiers"],level:"beginner",equipment:"Machine leg curl assis",sets:3,reps:"10–15",weight:30,alternatives:["lying-leg-curl","db-rdl"],icon:"⚙️"},
+      {id:"lunges",name:"Fentes marchées",group:"quads",muscles:["Quadriceps","Fessiers"],level:"beginner",equipment:"Haltères",sets:3,reps:"10 / jambe",weight:12,alternatives:["leg-press","goblet-squat"],icon:"🚶"},
+      {id:"hip-thrust",name:"Hip thrust",group:"posterior",muscles:["Fessiers","Ischio-jambiers"],level:"intermediate",equipment:"Barre + banc",sets:3,reps:"8–12",weight:50,alternatives:["glute-bridge","pull-through"],icon:"🍑"},
+      {id:"glute-bridge",name:"Pont fessier",group:"posterior",muscles:["Fessiers","Abdos"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"12–15",weight:30,alternatives:["hip-thrust","pull-through"],icon:"🌉"},
+      {id:"pull-through",name:"Pull-through poulie",group:"posterior",muscles:["Fessiers","Ischio-jambiers"],level:"beginner",equipment:"Poulie basse",sets:3,reps:"10–15",weight:20,alternatives:["hip-thrust","db-rdl"],icon:"🔗"},
+      {id:"calf-raise",name:"Extensions mollets debout",group:"quads",muscles:["Mollets"],level:"beginner",equipment:"Machine à mollets",sets:3,reps:"12–20",weight:35,alternatives:["leg-press-calf","calf-seated"],icon:"🦶"},
+      {id:"leg-press-calf",name:"Mollets à la presse",group:"quads",muscles:["Mollets"],level:"beginner",equipment:"Presse à cuisses",sets:3,reps:"12–20",weight:60,alternatives:["calf-raise","calf-bar"],icon:"🦶"},
+      {id:"calf-bar",name:"Mollets debout barre",group:"quads",muscles:["Mollets"],level:"intermediate",equipment:"Barre + cale",sets:3,reps:"10–15",weight:30,alternatives:["calf-raise","leg-press-calf"],icon:"🏋️"},
+      {id:"calf-seated",name:"Extensions mollets assis",group:"quads",muscles:["Mollets"],level:"beginner",equipment:"Machine à mollets assis",sets:3,reps:"12–20",weight:25,alternatives:["calf-raise","calf-single"],icon:"🦶"},
+      {id:"calf-single",name:"Mollets unilatéraux haltère",group:"quads",muscles:["Mollets"],level:"beginner",equipment:"Haltère + marche",sets:3,reps:"12 / côté",weight:12,alternatives:["calf-seated","leg-press-calf"],icon:"🦶"},
+      {id:"plank",name:"Planche",group:"core",muscles:["Abdos","Gainage"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"30–45 s",weight:25,alternatives:["dead-bug","cable-crunch"],icon:"🧱"},
+      {id:"dead-bug",name:"Dead bug",group:"core",muscles:["Abdos","Gainage"],level:"beginner",equipment:"Tapis",sets:3,reps:"10 / côté",weight:10,alternatives:["plank","cable-crunch"],icon:"🐞"},
+      {id:"cable-crunch",name:"Crunch à la poulie",group:"core",muscles:["Abdos"],level:"intermediate",equipment:"Poulie haute + corde",sets:3,reps:"12–15",weight:25,alternatives:["plank","dead-bug"],icon:"🔗"},
+      {id:"step-up",name:"Step up",group:"quads",muscles:["Quadriceps","Fessiers"],level:"beginner",equipment:"Banc + haltères",sets:3,reps:"10 / jambe",weight:10,alternatives:["bulgarian-split","leg-press"],icon:"🪜"},
+      {id:"bulgarian-split",name:"Fentes bulgares",group:"quads",muscles:["Quadriceps","Fessiers"],level:"intermediate",equipment:"Haltères + banc",sets:3,reps:"8–10 / jambe",weight:12,alternatives:["lunges","step-up"],icon:"🦵"},
+      {id:"leg-extension",name:"Leg extension",group:"quads",muscles:["Quadriceps"],level:"beginner",equipment:"Machine leg extension",sets:3,reps:"10–15",weight:30,alternatives:["leg-press","goblet-squat"],icon:"⚙️"},
+      {id:"lying-leg-curl",name:"Leg curl allongé",group:"posterior",muscles:["Ischio-jambiers"],level:"beginner",equipment:"Machine leg curl allongé",sets:3,reps:"10–15",weight:25,alternatives:["leg-curl","db-rdl"],icon:"⚙️"},
+      {id:"kickback",name:"Kick back à la poulie",group:"posterior",muscles:["Fessiers"],level:"beginner",equipment:"Poulie basse + sangle",sets:3,reps:"12–15",weight:10,alternatives:["glute-bridge","hip-thrust"],icon:"🍑"},
+      {id:"back-extension",name:"Back extension",group:"posterior",muscles:["Ischio-jambiers","Fessiers","Dos"],level:"beginner",equipment:"Banc à lombaires",sets:3,reps:"10–15",weight:10,alternatives:["rdl","hip-thrust"],icon:"↗️"},
+      {id:"back-extension-glute",name:"Back extension focus fessier (dos arrondi)",group:"posterior",muscles:["Fessiers","Ischio-jambiers"],level:"intermediate",equipment:"Banc à lombaires",sets:3,reps:"10–15",weight:10,alternatives:["kickback","hip-thrust"],icon:"🍑"},
+      {id:"adduction",name:"Adduction de hanche",group:"posterior",muscles:["Adducteurs"],level:"beginner",equipment:"Machine adducteurs",sets:3,reps:"12–15",weight:25,alternatives:["band-adduction","cable-adduction"],icon:"↔️"},
+      {id:"abduction",name:"Abduction de hanche",group:"posterior",muscles:["Abducteurs","Fessiers"],level:"beginner",equipment:"Machine abducteurs",sets:3,reps:"12–15",weight:25,alternatives:["band-walk","kickback"],icon:"↔️"},
+      {id:"cable-adduction",name:"Adduction de hanche à la poulie",group:"posterior",muscles:["Adducteurs"],level:"intermediate",equipment:"Poulie basse + sangle",sets:3,reps:"12–15",weight:7.5,alternatives:["adduction","copenhagen-plank"],icon:"🔗"},
+      {id:"band-adduction",name:"Adduction avec élastique",group:"posterior",muscles:["Adducteurs"],level:"beginner",equipment:"Élastique",sets:3,reps:"12–15",weight:5,alternatives:["adduction","cable-adduction"],icon:"〰️"},
+      {id:"side-lunge",name:"Fente latérale",group:"quads",muscles:["Adducteurs","Quadriceps","Fessiers"],level:"beginner",equipment:"Poids du corps ou haltère",sets:3,reps:"8–10 / côté",weight:8,alternatives:["adduction","goblet-squat"],icon:"↔️"},
+      {id:"band-walk",name:"Pas latéraux avec élastique",group:"posterior",muscles:["Abducteurs","Fessiers"],level:"beginner",equipment:"Mini-bande élastique",sets:3,reps:"12 / côté",weight:8,alternatives:["abduction","kickback"],icon:"〰️"},
+      {id:"russian-twist",name:"Russian twist",group:"core",muscles:["Abdos","Obliques"],level:"beginner",equipment:"Poids du corps ou medecine ball",sets:3,reps:"12 / côté",weight:5,alternatives:["cable-crunch","side-plank"],icon:"🔄"},
+      {id:"reverse-crunch",name:"Crunch inversé",group:"core",muscles:["Abdos"],level:"beginner",equipment:"Tapis",sets:3,reps:"10–15",weight:10,alternatives:["hanging-knee-raise","dead-bug"],icon:"↩️"},
+      {id:"hanging-knee-raise",name:"Relevé de genoux suspendu",group:"core",muscles:["Abdos","Fléchisseurs de hanche"],level:"intermediate",equipment:"Barre de traction",sets:3,reps:"8–12",weight:15,alternatives:["reverse-crunch","cable-crunch"],icon:"🧗"},
+      {id:"side-plank",name:"Gainage latéral",group:"core",muscles:["Obliques","Gainage"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"20–40 s / côté",weight:15,alternatives:["cable-crunch","russian-twist"],icon:"↔️"},
+      {id:"hollow-hold",name:"Hollow hold",group:"core",muscles:["Abdos","Gainage"],level:"intermediate",equipment:"Tapis",sets:3,reps:"20–40 s",weight:15,alternatives:["dead-bug","plank"],icon:"◡"},
+      {id:"copenhagen-plank",name:"Gainage de Copenhague",group:"core",muscles:["Adducteurs","Gainage"],level:"intermediate",equipment:"Banc",sets:3,reps:"20–30 s / côté",weight:15,alternatives:["adduction","cable-adduction"],icon:"🧱"},
+      {id:"bike-sprint",name:"Sprint vélo",group:"core",muscles:["Quadriceps","Cardio"],level:"beginner",equipment:"Vélo d'assaut",sets:4,reps:"20 s",weight:15,alternatives:["mountain-climber","burpee"],icon:"🚴"},
 
-Luxias 将于 2027年9月1日 通过跨境电商渠道正式登陆中国。
+      {id:"kettlebell-deadlift",name:"Soulevé de terre kettlebell",group:"full",muscles:["Fessiers","Ischio-jambiers","Dos"],level:"beginner",equipment:"Kettlebell",sets:3,reps:"10–12",weight:20,alternatives:["db-rdl","pull-through"],icon:"🔔"},
+      {id:"burpee",name:"Burpee",group:"full",muscles:["Pectoraux","Quadriceps","Triceps","Abdos"],level:"intermediate",equipment:"Poids du corps",sets:3,reps:"8–12",weight:30,alternatives:["battle-ropes","bike-sprint"],icon:"⚡"},
+      {id:"battle-ropes",name:"Vagues à la corde",group:"full",muscles:["Épaules","Triceps","Abdos"],level:"intermediate",equipment:"Corde ondulatoire",sets:3,reps:"30 s",weight:15,alternatives:["burpee","mountain-climber"],icon:"〰️"},
+      {id:"farmer-carry",name:"Marche du fermier",group:"full",muscles:["Avant-bras","Épaules","Abdos"],level:"beginner",equipment:"Haltères",sets:3,reps:"30 m",weight:24,alternatives:["kettlebell-carry","trap-carry"],icon:"🧳"},
+      {id:"kettlebell-carry",name:"Marche du fermier kettlebell",group:"full",muscles:["Avant-bras","Épaules","Abdos"],level:"beginner",equipment:"Kettlebells",sets:3,reps:"30 m",weight:20,alternatives:["farmer-carry","trap-carry"],icon:"🔔"},
+      {id:"trap-carry",name:"Marche avec barre hexagonale",group:"full",muscles:["Avant-bras","Épaules","Quadriceps"],level:"advanced",equipment:"Barre hexagonale",sets:4,reps:"25 m",weight:60,alternatives:["farmer-carry","kettlebell-carry"],icon:"⬡"},
+      {id:"mountain-climber",name:"Mountain climbers",group:"full",muscles:["Abdos","Épaules","Quadriceps"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"30 s",weight:25,alternatives:["battle-ropes","burpee"],icon:"⛰️"},
+      {id:"bike-sprint",name:"Sprint vélo",group:"full",muscles:["Jambes","Abdos"],level:"beginner",equipment:"Vélo d'assaut",sets:4,reps:"20 s",weight:15,alternatives:["burpee","mountain-climber"],icon:"🚴"},
+      {id:"db-thruster",name:"Thruster haltères",group:"full",muscles:["Quadriceps","Épaules","Abdos"],level:"intermediate",equipment:"Haltères",sets:3,reps:"8–10",weight:12,alternatives:["barbell-thruster","goblet-squat"],icon:"🚀"},
+      {id:"barbell-thruster",name:"Thruster barre",group:"full",muscles:["Quadriceps","Épaules","Abdos"],level:"advanced",equipment:"Barre",sets:4,reps:"6–8",weight:25,alternatives:["db-thruster","bike-sprint"],icon:"🏋️"},
+      {id:"bear-crawl",name:"Marche de l'ours",group:"full",muscles:["Épaules","Abdos","Quadriceps"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"20 m",weight:25,alternatives:["mountain-climber","battle-ropes"],icon:"🐻"},
+      {id:"serratus-punch",name:"Poussée du dentelé à la poulie",group:"push",muscles:["Dentelé antérieur","Épaules"],level:"beginner",equipment:"Poulie",sets:2,reps:"12–15",weight:5,alternatives:["incline-pushup","band-external-rotation"],icon:"↗️"},
+      {id:"band-external-rotation",name:"Rotation externe avec élastique",group:"push",muscles:["Coiffe des rotateurs","Épaules arrière"],level:"beginner",equipment:"Élastique",sets:2,reps:"12–15",weight:3,alternatives:["face-pull","serratus-punch"],icon:"〰️"},
+      {id:"straight-arm-pulldown",name:"Pull-over à la poulie bras tendus",group:"pull",muscles:["Dos"],level:"beginner",equipment:"Poulie haute",sets:3,reps:"10–15",weight:20,alternatives:["lat-pulldown","cable-row"],icon:"⬇️"},
+      {id:"dumbbell-shrug",name:"Haussements d'épaules haltères",group:"pull",muscles:["Trapèzes"],level:"beginner",equipment:"Haltères",sets:3,reps:"10–15",weight:16,alternatives:["farmer-carry","face-pull"],icon:"⬆️"},
+      {id:"incline-curl",name:"Curl incliné haltères",group:"pull",muscles:["Biceps"],level:"beginner",equipment:"Haltères + banc incliné",sets:3,reps:"10–12",weight:8,alternatives:["hammer-curl","barbell-curl"],icon:"💪"},
+      {id:"slider-leg-curl",name:"Leg curl au sol avec sliders",group:"posterior",muscles:["Ischio-jambiers","Fessiers"],level:"beginner",equipment:"Sliders ou serviettes",sets:3,reps:"8–12",weight:0,alternatives:["leg-curl","lying-leg-curl"],icon:"🦵"},
+      {id:"hamstring-walkout",name:"Walkout ischio-jambiers",group:"posterior",muscles:["Ischio-jambiers","Fessiers"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"8–12",weight:0,alternatives:["slider-leg-curl","glute-bridge"],icon:"🚶"},
+      {id:"nordic-curl",name:"Nordic curl assisté",group:"posterior",muscles:["Ischio-jambiers"],level:"intermediate",equipment:"Banc ou partenaire",sets:3,reps:"5–8",weight:0,alternatives:["slider-leg-curl","lying-leg-curl"],icon:"🦵"},
+      {id:"jumping-jacks",name:"Jumping jacks",group:"core",muscles:["Cardio","Épaules","Quadriceps"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"30 s",weight:0,alternatives:["bike-sprint","mountain-climber"],icon:"⭐"},
+      {id:"shadow-boxing",name:"Shadow boxing",group:"core",muscles:["Cardio","Épaules","Abdos"],level:"beginner",equipment:"Poids du corps",sets:3,reps:"30–45 s",weight:0,alternatives:["battle-ropes","jumping-jacks"],icon:"🥊"}
+    ];
 
-关注 Luxias 官方账号，获取开售消息与后续进展。
+    const MOVEMENT_FAMILIES = {
+      bench:"chest-press-flat", "db-bench":"chest-press-flat", "chest-machine":"chest-press-flat", "incline-pushup":"chest-press-flat", "close-grip":"chest-press-flat",
+      "incline-db":"chest-press-incline", "incline-machine":"chest-press-incline", dips:"closed-chain-dip", "cable-fly":"chest-fly-horizontal", "pec-deck":"chest-fly-horizontal", "db-fly":"chest-fly-horizontal", "high-low-fly":"chest-fly-diagonal",
+      "shoulder-db":"overhead-press", "shoulder-bar":"overhead-press", "shoulder-machine":"overhead-press", "lateral-db":"lateral-raise", "lateral-cable":"lateral-raise", "lateral-machine":"lateral-raise",
+      "triceps-rope":"triceps-pushdown", "overhead-triceps":"triceps-overhead-extension", "face-pull":"rear-delt-scapular-pull", "reverse-fly":"rear-delt-scapular-pull", "band-pull":"rear-delt-scapular-pull", "serratus-punch":"serratus-protraction", "band-external-rotation":"rotator-cuff-external-rotation",
+      "lat-pulldown":"vertical-pull", "assisted-pullup":"vertical-pull", "barbell-row":"horizontal-row", "cable-row":"horizontal-row", "one-arm-row":"horizontal-row", "chest-row":"horizontal-row",
+      "barbell-curl":"supinated-curl", "preacher-curl":"supinated-curl", "hammer-curl":"neutral-grip-curl", "incline-curl":"lengthened-biceps-curl", "straight-arm-pulldown":"straight-arm-lat-isolation", "dumbbell-shrug":"trap-elevation",
+      rdl:"hamstring-hip-hinge", "db-rdl":"hamstring-hip-hinge", "leg-curl":"machine-knee-flexion", "lying-leg-curl":"machine-knee-flexion", "slider-leg-curl":"sliding-knee-flexion", "nordic-curl":"eccentric-knee-flexion", "hamstring-walkout":"hamstring-bridge-walkout",
+      "hip-thrust":"hip-thrust", "glute-bridge":"hip-thrust", "pull-through":"cable-hip-extension", kickback:"glute-kickback", "back-extension":"back-extension", "back-extension-glute":"back-extension", "step-up":"vertical-step-up", "bulgarian-split":"split-squat", lunges:"split-squat", "side-lunge":"lateral-lunge",
+      squat:"bilateral-squat", "leg-press":"bilateral-squat", "goblet-squat":"bilateral-squat", "hack-squat":"bilateral-squat", "leg-extension":"knee-extension", "calf-raise":"calf-raise", "calf-seated":"calf-raise", "calf-single":"calf-raise", "calf-bar":"calf-raise", "leg-press-calf":"calf-raise",
+      adduction:"hip-adduction", "band-adduction":"hip-adduction", "cable-adduction":"hip-adduction", abduction:"hip-abduction", "band-walk":"hip-abduction",
+      plank:"anti-extension-core", "dead-bug":"anti-extension-core", "hollow-hold":"anti-extension-core", "cable-crunch":"trunk-flexion", "reverse-crunch":"trunk-flexion", "hanging-knee-raise":"hanging-hip-flexion", "russian-twist":"core-rotation", "side-plank":"anti-lateral-core", "copenhagen-plank":"anti-lateral-core",
+      "bike-sprint":"cyclic-cardio", burpee:"dynamic-interval", "jumping-jacks":"dynamic-interval", "battle-ropes":"upper-body-conditioning", "shadow-boxing":"upper-body-conditioning", "mountain-climber":"quadruped-conditioning", "bear-crawl":"quadruped-conditioning", "farmer-carry":"loaded-carry", "kettlebell-carry":"loaded-carry", "trap-carry":"loaded-carry"
+    };
 
-#运动营养 #健身日常 #运动饮食 #训练后吃什么 #智能眼镜 #智能穿戴 #运动科技 #营养记录 #跨境电商 #Luxias中国上市 #2027年9月1日`;
-    const caption=document.getElementById("caption-text");
-    try { caption.value=localStorage.getItem("luxias-douyin-caption-zh")||defaultCaption; } catch { caption.value=defaultCaption; }
-    function updateCount(){document.getElementById("count").textContent=[...caption.value].length.toLocaleString("zh-CN")+" 字";}
-    caption.addEventListener("input",()=>{try{localStorage.setItem("luxias-douyin-caption-zh",caption.value);}catch{}updateCount();});
-    const scenes=[...document.querySelectorAll(".scene")], picks=[...document.querySelectorAll(".scene-pick")];
-    const video=document.getElementById("video-player"), playSmall=document.getElementById("play-small"), playOverlay=document.getElementById("play-overlay"), progress=document.getElementById("progress"), fill=document.getElementById("progress-fill"), time=document.getElementById("time"), status=document.getElementById("live-status");
-    const duration=12;let elapsed=0,playing=false,timer=null;
-    function indexAt(t){return t<3?0:t<8?1:2;}
-    function timeLabel(t){return "00:"+String(Math.floor(t)).padStart(2,"0");}
-    function renderPlayback(announce){const index=indexAt(elapsed);scenes.forEach((s,i)=>{s.classList.toggle("active",i===index);s.setAttribute("aria-hidden",String(i!==index));});picks.forEach((b,i)=>{b.classList.toggle("active",i===index);b.setAttribute("aria-pressed",String(i===index));});fill.style.width=(elapsed/duration*100)+"%";progress.setAttribute("aria-valuenow",String(Math.round(elapsed)));time.textContent=timeLabel(elapsed)+" / 00:12";video.classList.toggle("playing",playing);const icon=playing?'<svg viewBox="0 0 20 20"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6 3.7c0-.8.9-1.3 1.6-.8l9 5.8a1.5 1.5 0 0 1 0 2.6l-9 5.8c-.7.5-1.6 0-1.6-.8V3.7Z"/></svg>';playSmall.innerHTML=icon;playOverlay.innerHTML=icon;playSmall.setAttribute("aria-label",playing?"暂停":"播放");playOverlay.setAttribute("aria-label",playing?"暂停视频":"播放视频");if(announce)status.textContent="已切换至第 "+(index+1)+" 幕。";}
-    function setPlaying(value){playing=value;if(playing&&elapsed>=duration)elapsed=0;clearInterval(timer);if(playing)timer=setInterval(()=>{elapsed=Math.min(duration,elapsed+.1);if(elapsed>=duration){playing=false;clearInterval(timer);}renderPlayback(false);},100);renderPlayback(false);}
-    function seek(t){elapsed=Math.max(0,Math.min(duration,t));renderPlayback(true);}
-    playSmall.addEventListener("click",()=>setPlaying(!playing));playOverlay.addEventListener("click",()=>setPlaying(!playing));picks.forEach(b=>b.addEventListener("click",()=>seek(Number(b.dataset.start))));
-    progress.addEventListener("click",e=>{const r=progress.getBoundingClientRect();seek((e.clientX-r.left)/r.width*duration);});progress.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();seek(elapsed+1);}if(e.key==="ArrowLeft"){e.preventDefault();seek(elapsed-1);}if(e.key==="Home"){e.preventDefault();seek(0);}if(e.key==="End"){e.preventDefault();seek(duration);}});
-    const zhTab=document.getElementById("tab-zh"),frTab=document.getElementById("tab-fr"),zhPanel=document.getElementById("zh-panel"),frPanel=document.getElementById("fr-panel");
-    function setLanguage(zh){zhTab.setAttribute("aria-pressed",String(zh));frTab.setAttribute("aria-pressed",String(!zh));zhPanel.hidden=!zh;frPanel.hidden=zh;}
-    zhTab.addEventListener("click",()=>setLanguage(true));frTab.addEventListener("click",()=>setLanguage(false));
-    document.getElementById("copy-button").addEventListener("click",async()=>{const button=document.getElementById("copy-button");try{await navigator.clipboard.writeText(caption.value);}catch{caption.focus();caption.select();try{document.execCommand("copy");}catch{}caption.setSelectionRange(caption.value.length,caption.value.length);}button.classList.add("copied");document.getElementById("copy-label").textContent="已复制 / Copié";status.textContent="发布文案已复制。";setTimeout(()=>{button.classList.remove("copied");document.getElementById("copy-label").textContent="复制文案 / Copier";},1800);});
-    let liked=false;document.getElementById("like-action").addEventListener("click",e=>{liked=!liked;e.currentTarget.classList.toggle("liked",liked);e.currentTarget.setAttribute("aria-pressed",String(liked));document.getElementById("like-count").textContent=liked?"1.3万":"1.2万";});
-    let saved=false;document.getElementById("save-action").addEventListener("click",e=>{saved=!saved;e.currentTarget.classList.toggle("liked",saved);e.currentTarget.setAttribute("aria-pressed",String(saved));document.getElementById("save-label").textContent=saved?"已收藏":"收藏";});
-    let followed=false;document.getElementById("follow-dot").addEventListener("click",e=>{followed=!followed;e.currentTarget.textContent=followed?"✓":"+";e.currentTarget.setAttribute("aria-pressed",String(followed));e.currentTarget.setAttribute("aria-label",followed?"Abonné à Luxias":"关注 Luxias");});
-    document.getElementById("share-action").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("Luxias · 一眼看懂你的餐盘");status.textContent="视频分享信息已复制。";}catch{status.textContent="分享 Luxias 视频。";}});
-    updateCount();renderPlayback(false);
+    const LEVELS = ["beginner","intermediate","advanced"];
+    const LEVEL_NAMES = {beginner:"Débutant",intermediate:"Intermédiaire",advanced:"Avancé"};
+    const LEVEL_HINTS = {
+      beginner:"Mouvements accessibles, repères simples et volume progressif pour construire de bonnes bases.",
+      intermediate:"Un peu plus de volume et des variantes qui demandent davantage de contrôle.",
+      advanced:"Volume renforcé, charges plus ambitieuses et variantes techniques supplémentaires."
+    };
+    const GROUP_NAMES = {
+      push:"Pecs / Épaules / Triceps",
+      pull:"Dos / Biceps",
+      posterior:"Ischios / Fessiers",
+      quads:"Quads (Quadriceps)",
+      full:"Full Body",
+      core:"Cardio / Abdos"
+    };
+    const RECOVERY_ZONES = [
+      {key:"chest",label:"Pectoraux",aliases:["Pectoraux","Haut des pectoraux"],hours:[48,60,72]},
+      {key:"back",label:"Dos",aliases:["Dos","Haut du dos"],hours:[48,60,72]},
+      {key:"shoulders",label:"Épaules",aliases:["Épaules","Épaules arrière","Dentelé antérieur","Coiffe des rotateurs"],hours:[36,48,60]},
+      {key:"triceps",label:"Triceps",aliases:["Triceps"],hours:[24,36,48]},
+      {key:"biceps",label:"Biceps",aliases:["Biceps"],hours:[24,36,48]},
+      {key:"forearms",label:"Avant-bras",aliases:["Avant-bras"],hours:[24,36,48]},
+      {key:"traps",label:"Trapèzes",aliases:["Trapèzes"],hours:[36,48,60]},
+      {key:"quads",label:"Quadriceps",aliases:["Quadriceps","Jambes"],hours:[48,60,72]},
+      {key:"hamstrings",label:"Ischio-jambiers",aliases:["Ischio-jambiers"],hours:[48,60,72]},
+      {key:"glutes",label:"Fessiers",aliases:["Fessiers"],hours:[48,60,72]},
+      {key:"core",label:"Abdos / gainage",aliases:["Abdos","Gainage","Obliques"],hours:[24,36,48]},
+      {key:"hipFlexors",label:"Fléchisseurs de hanche",aliases:["Fléchisseurs de hanche"],hours:[24,36,48]},
+      {key:"calves",label:"Mollets",aliases:["Mollets"],hours:[36,48,60]},
+      {key:"adductors",label:"Adducteurs",aliases:["Adducteurs"],hours:[36,48,60]},
+      {key:"abductors",label:"Abducteurs",aliases:["Abducteurs"],hours:[36,48,60]}
+    ];
+    const GROUP_RECOVERY_KEYS = {
+      push:["chest","shoulders","triceps"],
+      pull:["back","biceps","shoulders","forearms","traps"],
+      posterior:["hamstrings","glutes","abductors"],
+      quads:["quads","hamstrings","glutes","calves","adductors","abductors"],
+      full:["chest","back","quads","hamstrings","glutes","shoulders","core"],
+      core:["core","hipFlexors","quads","shoulders","forearms"]
+    };
+    const ROUTINE_TAGS = {
+      beginner:["Descente contrôlée pendant 3 s","Pause d'1 s en position de contraction","Garde 2 répétitions en réserve","Contrôle chaque répétition sans élan"],
+      intermediate:["Tempo 3 s à la descente","Pause de 2 s en position étirée","Dernière série en dégressive","Ralentis les 3 dernières répétitions"],
+      advanced:["Dernière série en dégressive","Tempo 4 s sur la phase négative","Pause de 2 s en contraction","Ajoute 1 répétition partielle en fin de série"]
+    };
+    const state = {
+      level: localStorageGet("muscleo-level") || localStorageGet("forge-level") || "beginner",
+      group:"push",
+      count:Math.max(4,Math.min(9,parseInt(localStorageGet("muscleo-count") || "5",10) || 5)),
+      workout:[],
+      recent:loadRecentIds(),
+      recovery:loadRecovery(),
+      recoveryPivot:"",
+      recoveryWarnings:[],
+      selectedHeatZone:"chest",
+      quickSource:null,
+      swappedIndex:-1,
+      toastTimer:null,
+      timer:{duration:90,remaining:90,interval:null,endAt:0,finished:false}
+    };
+
+    const $ = function(selector, root) { return (root || document).querySelector(selector); };
+    const $$ = function(selector, root) { return Array.from((root || document).querySelectorAll(selector)); };
+    const listEl = $("#workout-list");
+
+    function localStorageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (error) { return null; }
+    }
+    function localStorageSet(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (error) { /* Le mode sans stockage reste utilisable. */ }
+    }
+    function loadRecentIds() {
+      try {
+        const saved = JSON.parse(localStorageGet("muscleo-recent") || localStorageGet("forge-recent") || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        return [];
+      }
+    }
+    function loadRecovery() {
+      try {
+        const saved = JSON.parse(localStorageGet("muscleo-recovery") || "{}");
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+        const validKeys = new Set(RECOVERY_ZONES.map(function(zone) { return zone.key; }));
+        return Object.keys(saved).reduce(function(result,key) {
+          const record = saved[key];
+          if (validKeys.has(key) && record && Number.isFinite(record.expiresAt) && Number.isFinite(record.lastWorkedAt)) result[key] = record;
+          return result;
+        },{});
+      } catch (error) {
+        return {};
+      }
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function(char) {
+        return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char];
+      });
+    }
+    function normalize(value) {
+      return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    }
+    function formatKg(value) {
+      return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(value);
+    }
+    function levelIndex(level) { return LEVELS.indexOf(level); }
+    function canDo(exercise) { return levelIndex(exercise.level) <= levelIndex(state.level); }
+    function exerciseById(id) { return EXERCISES.find(function(exercise) { return exercise.id === id; }); }
+    function shuffle(items) {
+      const result = items.slice();
+      for (let i = result.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i],result[j]] = [result[j],result[i]];
+      }
+      return result;
+    }
+    function prescriptions(exercise) {
+      const level = levelIndex(state.level);
+      const sessionSetTargets = [12,16,20];
+      const targetSets = Math.max(2,Math.min(4,Math.round(sessionSetTargets[level] / Math.max(4,state.count))));
+      const sets = exercise.sets <= 2 ? Math.min(exercise.sets,targetSets) : targetSets;
+      let reps = exercise.reps;
+      if (level === 0 && !/s$|m$|jambe$|c[oô]t[eé]$/.test(reps)) reps = "10–12";
+      if (level === 2 && !/s$|m$|jambe$|c[oô]t[eé]$/.test(reps)) reps = "6–8";
+      return {sets:sets,reps:reps};
+    }
+    function makeWorkoutItem(exercise, variant) {
+      const plan = prescriptions(exercise);
+      return Object.assign({}, exercise, {
+        prescribedSets:plan.sets,
+        prescribedReps:plan.reps,
+        repsDone:Math.round(averageReps(plan.reps)),
+        weight:exercise.weight,
+        setsDone:0,
+        variant:variant || ""
+      });
+    }
+    function pickVariants(items) {
+      const count = Math.random() < .55 ? 1 : 2;
+      const indices = shuffle(items.map(function(_,index) { return index; })).slice(0,count);
+      const available = shuffle(ROUTINE_TAGS[state.level]);
+      indices.forEach(function(index,position) { items[index].variant = available[position]; });
+    }
+    function idPool(ids) {
+      return ids.map(exerciseById).filter(function(exercise) { return exercise && canDo(exercise); });
+    }
+    function hasMuscle(exercise,muscle) {
+      return exercise.muscles.some(function(item) { return normalize(item) === normalize(muscle); });
+    }
+    function recoveryZoneForMuscle(muscle) {
+      const normalized = normalize(muscle);
+      return RECOVERY_ZONES.find(function(zone) {
+        return zone.aliases.some(function(alias) { return normalize(alias) === normalized; });
+      }) || null;
+    }
+    function workoutRecoveryKeys(exercises) {
+      const keys = new Set();
+      exercises.forEach(function(exercise) {
+        exercise.muscles.forEach(function(muscle) {
+          const zone = recoveryZoneForMuscle(muscle);
+          if (zone) keys.add(zone.key);
+        });
+      });
+      return Array.from(keys);
+    }
+    function recoveryRemainingMs(key,now) {
+      const record = state.recovery[key];
+      return record ? Math.max(0,record.expiresAt - (now || Date.now())) : 0;
+    }
+    function formatRecoveryTime(milliseconds) {
+      const hours = Math.ceil(milliseconds / 3600000);
+      const days = Math.floor(hours / 24);
+      const remainder = hours % 24;
+      return days ? days + " j " + remainder + " h restantes" : hours + " h restantes";
+    }
+    function formatRecoveryDate(timestamp) {
+      return new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(timestamp));
+    }
+    function recoveryCardHtml(zone,now) {
+      const record = state.recovery[zone.key];
+      const remaining = recoveryRemainingMs(zone.key,now);
+      const hasHistory = Boolean(record);
+      const active = remaining > 0;
+      const cardClass = active
+        ? "border-sky-400/25 bg-sky-400/[.045]"
+        : hasHistory ? "border-emerald-400/20 bg-emerald-400/[.035]" : "border-white/[.07] bg-black/20";
+      const statusClass = active ? "text-sky-300" : hasHistory ? "text-emerald-300" : "text-zinc-600";
+      const status = active ? "En récupération · " + formatRecoveryTime(remaining) : hasHistory ? "Récupéré" : "Aucun historique";
+      const dateLabel = hasHistory ? (active ? "Disponible le " : "Réparé depuis le ") + formatRecoveryDate(record.expiresAt) : "Valide une série pour démarrer le suivi";
+      return '<div class="rounded-xl border ' + cardClass + ' px-3 py-2.5"><span class="block truncate text-xs font-bold text-zinc-300">' + escapeHtml(zone.label) + '</span><span class="mt-1 block text-[10px] font-semibold ' + statusClass + '">' + escapeHtml(status) + '</span><span class="mt-1 block text-[9px] leading-4 text-zinc-500">' + escapeHtml(dateLabel) + '</span></div>';
+    }
+    function sessionSetsByRecoveryZone() {
+      const totals = new Map();
+      state.workout.forEach(function(exercise) {
+        if (exercise.setsDone < 1) return;
+        workoutRecoveryKeys([exercise]).forEach(function(key) { totals.set(key,(totals.get(key) || 0) + exercise.setsDone); });
+      });
+      return totals;
+    }
+    function heatColor(sets) {
+      if (sets < 1) return "#3f3f46";
+      const progress = Math.min(1,sets / 4);
+      const stops = progress < .5 ? [34,197,94,234,179,8,progress * 2] : [234,179,8,239,68,68,(progress - .5) * 2];
+      const channels = [0,1,2].map(function(index) { return Math.round(stops[index] + (stops[index + 3] - stops[index]) * stops[6]); });
+      return "rgb(" + channels.join(",") + ")";
+    }
+    function heatBand(sets) {
+      if (sets < 1) return "Non sollicité";
+      if (sets === 1) return "Léger";
+      if (sets === 2) return "Modéré";
+      if (sets === 3) return "Élevé";
+      return "Très sollicité";
+    }
+    function renderHeatmap() {
+      const totals = sessionSetsByRecoveryZone();
+      const totalWorked = Array.from(totals.values()).filter(function(value) { return value > 0; }).length;
+      const svg = $("#muscle-heatmap");
+      $$('[data-zone-key]',svg).forEach(function(element) {
+        const key = element.dataset.zoneKey;
+        const zone = RECOVERY_ZONES.find(function(item) { return item.key === key; });
+        const sets = totals.get(key) || 0;
+        const record = state.recovery[key];
+        const remaining = recoveryRemainingMs(key);
+        const recoveryText = remaining > 0 ? "En récupération, " + formatRecoveryTime(remaining) : record ? "Récupéré" : "Aucun historique de récupération";
+        element.style.setProperty("--muscle-fill",heatColor(sets));
+        element.classList.toggle("selected",state.selectedHeatZone === key);
+        element.setAttribute("aria-pressed",String(state.selectedHeatZone === key));
+        element.setAttribute("aria-label",(zone ? zone.label : key) + " : " + sets + " série" + (sets === 1 ? "" : "s") + " validée" + (sets === 1 ? "" : "s") + ", " + heatBand(sets) + ". " + recoveryText + ".");
+      });
+      const selected = RECOVERY_ZONES.find(function(zone) { return zone.key === state.selectedHeatZone; }) || RECOVERY_ZONES[0];
+      const selectedSets = totals.get(selected.key) || 0;
+      const record = state.recovery[selected.key];
+      const remaining = recoveryRemainingMs(selected.key);
+      const recoveryStatus = remaining > 0
+        ? "En récupération · " + formatRecoveryTime(remaining) + '<br><span class="text-zinc-500">Disponible le ' + escapeHtml(formatRecoveryDate(record.expiresAt)) + '</span>'
+        : record ? 'Récupéré<br><span class="text-zinc-500">Depuis le ' + escapeHtml(formatRecoveryDate(record.expiresAt)) + '</span>' : "Aucun historique · valide une série pour lancer le suivi.";
+      $("#heatmap-detail").innerHTML = '<p class="eyebrow mb-1">Zone sélectionnée</p><h3 class="text-base font-black">' + escapeHtml(selected.label) + '</h3><p class="mt-2 text-xs font-bold text-zinc-300">' + selectedSets + ' série' + (selectedSets === 1 ? "" : "s") + ' validée' + (selectedSets === 1 ? "" : "s") + ' · ' + heatBand(selectedSets) + '</p><p class="mt-3 text-xs leading-5 text-sky-300">' + recoveryStatus + '</p><p class="mt-3 border-t border-white/[.07] pt-3 text-[10px] text-zinc-500">' + totalWorked + ' zone' + (totalWorked === 1 ? "" : "s") + ' sollicitée' + (totalWorked === 1 ? "" : "s") + ' sur ' + RECOVERY_ZONES.length + '</p>';
+    }
+    function selectHeatmapZone(key) {
+      if (!RECOVERY_ZONES.some(function(zone) { return zone.key === key; })) return;
+      state.selectedHeatZone = key;
+      renderHeatmap();
+    }
+    function recoveryHoursFor(zone,exercise) {
+      const level = Math.max(0,levelIndex(state.level));
+      const base = zone.hours[level] || zone.hours[0];
+      const highVolumeBonus = exercise.setsDone >= 3 ? 6 : 0;
+      return Math.min(72,base + highVolumeBonus);
+    }
+    function recordExerciseRecovery(exercise,now) {
+      if (!exercise || exercise.setsDone < 1) return false;
+      const timestamp = now || Date.now();
+      workoutRecoveryKeys([exercise]).forEach(function(key) {
+        const zone = RECOVERY_ZONES.find(function(item) { return item.key === key; });
+        const proposedExpiry = timestamp + recoveryHoursFor(zone,exercise) * 3600000;
+        const previousExpiry = state.recovery[key] ? state.recovery[key].expiresAt : 0;
+        state.recovery[key] = {expiresAt:Math.max(previousExpiry,proposedExpiry),lastWorkedAt:timestamp};
+      });
+      localStorageSet("muscleo-recovery",JSON.stringify(state.recovery));
+      return true;
+    }
+    function recordWorkoutRecovery() {
+      const timestamp = Date.now();
+      let changed = false;
+      state.workout.forEach(function(exercise) {
+        if (exercise.setsDone > 0) changed = recordExerciseRecovery(exercise,timestamp) || changed;
+      });
+      return changed;
+    }
+    function suggestRecoveryPivot(blockedKeys) {
+      const blocked = new Set(blockedKeys);
+      return Object.keys(GROUP_NAMES).filter(function(group) { return group !== state.group; }).sort(function(a,b) {
+        const aBlocked = (GROUP_RECOVERY_KEYS[a] || []).filter(function(key) { return blocked.has(key) || recoveryRemainingMs(key) > 0; }).length;
+        const bBlocked = (GROUP_RECOVERY_KEYS[b] || []).filter(function(key) { return blocked.has(key) || recoveryRemainingMs(key) > 0; }).length;
+        return aBlocked - bBlocked;
+      })[0] || "";
+    }
+    function renderRecoveryModule(targetKeys,refreshWarnings) {
+      const now = Date.now();
+      $("#recovery-grid").innerHTML = RECOVERY_ZONES.map(function(zone) { return recoveryCardHtml(zone,now); }).join("");
+      renderHeatmap();
+      const keys = targetKeys || (state.workout.length ? workoutRecoveryKeys(state.workout) : GROUP_RECOVERY_KEYS[state.group] || []);
+      if (refreshWarnings || targetKeys) state.recoveryWarnings = keys.filter(function(key) { return recoveryRemainingMs(key,now) > 0; });
+      const blocked = state.recoveryWarnings.map(function(key) {
+        const zone = RECOVERY_ZONES.find(function(item) { return item.key === key; });
+        const remaining = recoveryRemainingMs(key,now);
+        return zone && remaining > 0 ? {zone:zone,remaining:remaining} : null;
+      }).filter(Boolean);
+      const alert = $("#recovery-alert");
+      if (!blocked.length) {
+        alert.classList.add("hidden");
+        state.recoveryPivot = "";
+        return;
+      }
+      const summary = blocked.map(function(item) { return item.zone.label + " (" + formatRecoveryTime(item.remaining) + ")"; }).join(", ");
+      $("#recovery-alert-copy").textContent = "Zones concernées : " + summary + ". La récupération, dont la synthèse protéique, peut encore être en cours. Les retravailler intensément avant de retrouver de bonnes sensations peut diminuer la qualité de la séance; la fatigue résiduelle peut aussi affecter la technique. Ce repère est indicatif, pas un avis médical.";
+      state.recoveryPivot = suggestRecoveryPivot(blocked.map(function(item) { return item.zone.key; }));
+      $("#recovery-pivot-btn").textContent = state.recoveryPivot ? "Pivoter vers " + GROUP_NAMES[state.recoveryPivot] : "Choisir un autre groupe";
+      alert.classList.remove("hidden");
+    }
+    function renderRecoveryFinishSummary() {
+      const worked = state.workout.filter(function(exercise) { return exercise.setsDone > 0; });
+      const keys = new Set(workoutRecoveryKeys(worked));
+      const zones = RECOVERY_ZONES.filter(function(zone) { return keys.has(zone.key); });
+      $("#recovery-finish-summary").innerHTML = zones.length
+        ? zones.map(function(zone) { return recoveryCardHtml(zone,Date.now()); }).join("")
+        : '<p class="rounded-xl border border-white/[.07] bg-black/20 px-3 py-3 text-sm text-zinc-500 sm:col-span-2">Valide au moins une série pour enregistrer une estimation de récupération.</p>';
+    }
+    function movementFamily(exercise) { return MOVEMENT_FAMILIES[exercise.id] || exercise.id; }
+    function pickOne(pool,chosen) {
+      const usedIds = new Set(chosen.map(function(exercise) { return exercise.id; }));
+      const usedFamilies = new Set(chosen.map(movementFamily));
+      const available = pool.filter(function(exercise) {
+        return canDo(exercise) && !usedIds.has(exercise.id) && !usedFamilies.has(movementFamily(exercise));
+      });
+      if (!available.length) return null;
+      const fresh = available.filter(function(exercise) { return !state.recent.includes(exercise.id); });
+      return shuffle(fresh.length ? fresh : available)[0];
+    }
+    function addFrom(pool,chosen) {
+      const exercise = pickOne(pool,chosen);
+      if (exercise) chosen.push(exercise);
+      return exercise;
+    }
+    function selectRolePools(roles,count) {
+      const chosen = [];
+      for (let index = 0; index < roles.length && chosen.length < count; index += 1) addFrom(roles[index],chosen);
+      return chosen.slice(0,count);
+    }
+    function pushWorkout(count) {
+      const roles = [
+        idPool(["bench","db-bench","chest-machine","incline-pushup"]),
+        idPool(["cable-fly","pec-deck","db-fly"]),
+        idPool(["lateral-db","lateral-cable","lateral-machine"]),
+        idPool(["triceps-rope"]),
+        idPool(["shoulder-db","shoulder-bar","shoulder-machine"]),
+        idPool(["overhead-triceps"]),
+        idPool(["face-pull","reverse-fly","band-pull"]),
+        idPool(["serratus-punch"]),
+        idPool(["band-external-rotation"])
+      ];
+      return selectRolePools(roles,count);
+    }
+    function pullWorkout(count) {
+      const roles = [
+        idPool(["lat-pulldown","assisted-pullup"]),
+        idPool(["barbell-row","cable-row","one-arm-row","chest-row"]),
+        idPool(["face-pull","reverse-fly","band-pull"]),
+        idPool(["barbell-curl","preacher-curl"]),
+        idPool(["hammer-curl"]),
+        idPool(["straight-arm-pulldown"]),
+        idPool(["back-extension"]),
+        idPool(["dumbbell-shrug"]),
+        idPool(["band-external-rotation"])
+      ];
+      return selectRolePools(roles,count);
+    }
+    function posteriorWorkout(count) {
+      const hamstringRoles = [
+        idPool(["rdl","db-rdl"]),
+        idPool(["leg-curl","lying-leg-curl"]),
+        idPool(["slider-leg-curl"]),
+        idPool(["back-extension"]),
+        idPool(["nordic-curl","hamstring-walkout"])
+      ];
+      const gluteRoles = [
+        idPool(["hip-thrust","glute-bridge"]),
+        idPool(["kickback"]),
+        idPool(["step-up","bulgarian-split","lunges"]),
+        idPool(["abduction","band-walk"]),
+        idPool(["pull-through"])
+      ];
+      const extraHamstring = count % 2 === 1 && Math.random() < .5;
+      const hamstringTarget = Math.floor(count / 2) + (extraHamstring ? 1 : 0);
+      const gluteTarget = count - hamstringTarget;
+      const hamstrings = {roles:hamstringRoles,target:hamstringTarget,selected:0,index:0};
+      const glutes = {roles:gluteRoles,target:gluteTarget,selected:0,index:0};
+      const chosen = [];
+      function takeNext(side) {
+        while (side.index < side.roles.length) {
+          const picked = addFrom(side.roles[side.index],chosen);
+          side.index += 1;
+          if (picked) { side.selected += 1; return true; }
+        }
+        return false;
+      }
+      while (chosen.length < count) {
+        const preferred = chosen.length % 2 === 0 ? hamstrings : glutes;
+        const other = preferred === hamstrings ? glutes : hamstrings;
+        let progressed = false;
+        if (preferred.selected < preferred.target) progressed = takeNext(preferred);
+        if (!progressed && other.selected < other.target) progressed = takeNext(other);
+        if (!progressed) break;
+      }
+      return chosen;
+    }
+    function quadsWorkout(count) {
+      const roles = [
+        idPool(["squat","leg-press","goblet-squat","hack-squat"]),
+        idPool(["lunges","bulgarian-split","side-lunge"]),
+        idPool(["leg-extension"]),
+        idPool(["leg-curl","lying-leg-curl"]),
+        idPool(["calf-raise","calf-seated","leg-press-calf","calf-bar","calf-single"]),
+        idPool(["db-rdl","rdl","hamstring-walkout"]),
+        idPool(["adduction","band-adduction","cable-adduction"]),
+        idPool(["abduction","band-walk"]),
+        idPool(["bike-sprint"])
+      ];
+      return selectRolePools(roles,count);
+    }
+    function fullBodyWorkout(count) {
+      const roles = [
+        idPool(["squat","leg-press","goblet-squat","hack-squat"]),
+        idPool(["db-rdl","rdl","kettlebell-deadlift"]),
+        idPool(["bench","db-bench","chest-machine","incline-pushup"]),
+        idPool(["cable-row","barbell-row","one-arm-row","chest-row"]),
+        idPool(["plank","dead-bug","hollow-hold"]),
+        idPool(["lateral-db","lateral-cable","lateral-machine"]),
+        idPool(["lat-pulldown","assisted-pullup"]),
+        idPool(["farmer-carry","kettlebell-carry","trap-carry"]),
+        idPool(["bike-sprint"])
+      ];
+      return selectRolePools(roles,count);
+    }
+    function cardioCoreWorkout(count) {
+      const roles = [
+        idPool(["plank","dead-bug","hollow-hold"]),
+        idPool(["bike-sprint"]),
+        idPool(["reverse-crunch","cable-crunch"]),
+        idPool(["jumping-jacks","burpee"]),
+        idPool(["russian-twist"]),
+        idPool(["battle-ropes","shadow-boxing"]),
+        idPool(["side-plank","copenhagen-plank"]),
+        idPool(["mountain-climber","bear-crawl"]),
+        idPool(["farmer-carry","kettlebell-carry","trap-carry"])
+      ];
+      return selectRolePools(roles,count);
+    }
+    function balancedWorkout() {
+      if (state.group === "push") return pushWorkout(state.count);
+      if (state.group === "pull") return pullWorkout(state.count);
+      if (state.group === "posterior") return posteriorWorkout(state.count);
+      if (state.group === "quads") return quadsWorkout(state.count);
+      if (state.group === "full") return fullBodyWorkout(state.count);
+      return cardioCoreWorkout(state.count);
+    }
+    function generateWorkout() {
+      const chosen = balancedWorkout().slice(0,state.count);
+      state.workout = chosen.map(function(exercise) { return makeWorkoutItem(exercise,""); });
+      pickVariants(state.workout);
+      state.recent = chosen.map(function(exercise) { return exercise.id; });
+      localStorageSet("muscleo-recent",JSON.stringify(state.recent));
+      state.swappedIndex = -1;
+      renderWorkout();
+      showToast("Séance " + GROUP_NAMES[state.group] + " · " + state.workout.length + " exercices prête.");
+    }
+    function averageReps(reps) {
+      if (/\d+\s*(?:s|sec)\b/i.test(reps) || /\d+\s*m\b/i.test(reps)) return 0;
+      const values = (reps.match(/\d+(?:[.,]\d+)?/g) || ["1"]).map(function(value) { return Number(value.replace(",", ".")); });
+      return values.reduce(function(sum,value) { return sum + value; },0) / values.length;
+    }
+    function repetitionsMultiplier(reps) {
+      return /\/\s*(jambe|c[oô]t[eé])/i.test(reps) ? 2 : 1;
+    }
+    function tonnageFor(exercise) {
+      return exercise.setsDone * exercise.repsDone * repetitionsMultiplier(exercise.prescribedReps) * exercise.weight;
+    }
+    function totalTonnage() {
+      return state.workout.reduce(function(total,exercise) { return total + tonnageFor(exercise); },0);
+    }
+    function validatedCount() {
+      return state.workout.reduce(function(total,exercise) { return total + exercise.setsDone; },0);
+    }
+    function updateSummary() {
+      $("#live-tonnage").textContent = formatKg(totalTonnage()) + " kg";
+      $("#footer-status").textContent = validatedCount() + " série" + (validatedCount() > 1 ? "s" : "") + " validée" + (validatedCount() > 1 ? "s" : "") + " · " + state.workout.length + " exercices";
+      $("#finish-btn").disabled = state.workout.length === 0;
+    }
+    function renderWorkout() {
+      $("#exercise-count").textContent = String(state.workout.length);
+      if (!state.workout.length) {
+        listEl.innerHTML = '<div class="panel p-8 text-center text-sm text-zinc-400">Choisis un niveau et génère ta séance.</div>';
+        updateSummary();
+        renderRecoveryModule(GROUP_RECOVERY_KEYS[state.group] || [],true);
+        return;
+      }
+      listEl.innerHTML = state.workout.map(function(exercise,index) {
+        const muscles = exercise.muscles.join(" · ");
+        const levelText = LEVEL_NAMES[exercise.level];
+        const countableReps = averageReps(exercise.prescribedReps) > 0;
+        const perSide = /\/\s*(jambe|c[oô]t[eé])/i.test(exercise.prescribedReps);
+        const swapping = state.swappedIndex === index ? " swap-in" : "";
+        return '<article id="exercise-card-' + index + '" class="exercise-card panel p-4 sm:p-5' + swapping + (exercise.setsDone ? ' validated-card' : '') + '" style="animation-delay:' + (index * 45) + 'ms" data-index="' + index + '">' +
+          '<div class="flex items-start gap-3">' +
+            '<div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-white/[.07] bg-white/[.04] text-2xl">' + escapeHtml(exercise.icon) + '</div>' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<h3 class="text-base font-extrabold leading-tight sm:text-lg">' + escapeHtml(exercise.name) + '</h3>' +
+                '<span class="rounded-full border border-white/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500">' + escapeHtml(levelText) + '</span>' +
+              '</div>' +
+              '<p class="mt-1 text-xs text-zinc-500">' + escapeHtml(muscles) + '</p>' +
+            '</div>' +
+          '</div>' +
+          (exercise.variant ? '<div class="mt-3 inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/[.08] px-3 py-1.5 text-[11px] font-bold text-sky-300"><span aria-hidden="true">✦</span> Variante Anti-Routine <span class="font-medium text-sky-200/80">· ' + escapeHtml(exercise.variant) + '</span></div>' : '') +
+          '<div class="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-white/[.06] bg-black/20 p-3 sm:grid-cols-4">' +
+            '<div><span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-600">Séries × reps prévues</span><span class="mt-1 block text-sm font-extrabold">' + exercise.prescribedSets + ' × ' + escapeHtml(exercise.prescribedReps) + '</span></div>' +
+            (countableReps
+              ? '<label class="block"><span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-600">' + (perSide ? 'Reps / côté / série' : 'Reps réellement faites / série') + '</span><input class="reps-input mt-1 min-h-9 w-full rounded-lg border border-white/10 bg-white/[.04] px-2 text-sm font-black text-sky-400" type="number" min="0" max="100" step="1" inputmode="numeric" data-reps="' + index + '" value="' + exercise.repsDone + '" aria-label="Répétitions réellement effectuées ' + (perSide ? 'par côté et par série ' : 'par série ') + 'pour ' + escapeHtml(exercise.name) + '"></label>'
+              : '<div><span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-600">Temps / distance</span><span class="mt-1 block text-sm font-extrabold text-zinc-400">' + escapeHtml(exercise.prescribedReps) + '</span></div>') +
+            '<div class="min-w-0"><span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-600">Matériel</span><span class="mt-1 block truncate text-xs font-semibold text-zinc-300">' + escapeHtml(exercise.equipment) + '</span></div>' +
+            '<label class="block"><span class="block text-[9px] font-bold uppercase tracking-wider text-zinc-600">Poids utilisé (kg)</span><input class="weight-input mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-white/[.04] px-3 text-lg font-black text-sky-400" type="number" min="0" step="0.5" inputmode="decimal" data-weight="' + index + '" value="' + exercise.weight + '" aria-label="Poids utilisé en kilogrammes pour ' + escapeHtml(exercise.name) + '"></label>' +
+          '</div>' +
+          '<div class="mt-3 flex flex-col gap-2 min-[390px]:flex-row min-[390px]:items-center">' +
+            '<button class="orange-btn min-h-12 flex-1 px-3 text-xs sm:text-sm" type="button" data-planb="' + index + '">Machine prise ? (Plan B)</button>' +
+            '<div class="flex min-h-12 flex-1 items-center justify-between gap-2 rounded-[13px] border border-white/10 bg-white/[.035] px-3">' +
+              '<span class="text-xs font-bold text-zinc-300">Séries validées</span>' +
+              '<div class="flex items-center gap-2"><button class="set-minus step-btn h-9 w-9 text-lg" type="button" aria-label="Retirer une série validée" data-index="' + index + '"' + (exercise.setsDone === 0 ? ' disabled' : '') + '>−</button><output class="sets-done min-w-10 text-center text-sm font-black text-sky-400" aria-live="polite">' + exercise.setsDone + ' / ' + exercise.prescribedSets + '</output><button class="set-plus step-btn h-9 w-9 text-lg" type="button" aria-label="Valider une série" data-index="' + index + '"' + (exercise.setsDone >= exercise.prescribedSets ? ' disabled' : '') + '>+</button></div>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join("");
+      updateSummary();
+      renderRecoveryModule(workoutRecoveryKeys(state.workout),true);
+    }
+    function findPlanB(exercise,index) {
+      function doesNotDuplicatePattern(candidate) {
+        return !state.workout.some(function(item,itemIndex) {
+          return itemIndex !== index && movementFamily(item) === movementFamily(candidate);
+        });
+      }
+      const direct = exercise.alternatives.map(exerciseById).filter(function(candidate) {
+        return candidate && canDo(candidate) && normalize(candidate.equipment) !== normalize(exercise.equipment) && doesNotDuplicatePattern(candidate);
+      });
+      let candidates = direct;
+      if (!candidates.length) {
+        candidates = EXERCISES.filter(function(candidate) {
+          return candidate.id !== exercise.id && canDo(candidate) && doesNotDuplicatePattern(candidate) &&
+            normalize(candidate.equipment) !== normalize(exercise.equipment) &&
+            candidate.muscles.some(function(muscle) { return exercise.muscles.includes(muscle); });
+        });
+      }
+      if (!candidates.length) return null;
+      return shuffle(candidates)[0];
+    }
+    function swapExercise(index) {
+      const current = state.workout[index];
+      if (!current) return;
+      const alternative = findPlanB(current,index);
+      if (!alternative) {
+        showToast("Pas d'alternative disponible pour ce niveau.");
+        return;
+      }
+      const variant = current.variant;
+      state.workout[index] = makeWorkoutItem(alternative,variant);
+      state.swappedIndex = index;
+      renderWorkout();
+      showToast("Plan B : " + alternative.name + " · " + alternative.equipment);
+      window.setTimeout(function() { state.swappedIndex = -1; },450);
+    }
+
+    function guessGroup(query) {
+      const text = normalize(query);
+      if (/(abdo|gainage|core|russian twist|crunch|releve de genoux|hollow hold|cardio|velo|bike|burpee|mountain climber|sprint)/.test(text)) return "core";
+      if (/(ischio|fess|kick.?back|back extension|leg curl|adduction|abduction|glute|hip thrust|pull.?through|deadlift|souleve de terre roumain)/.test(text)) return "posterior";
+      if (/(quadri|quads|step.?up|squat|fente|mollet|calf|leg press|leg extension|lunge)/.test(text)) return "quads";
+      if (/(dos|biceps|curl|tirage|rowing|\brow\b|traction|lat pulldown|pull.?up|face pull|chin.?up)/.test(text)) return "pull";
+      if (/(pec|poitrine|couche|pompe|triceps|epaule|shoulder|lateral raise|fly|developpe|bench|chest press|push.?up|\bdip\b)/.test(text)) return "push";
+      return "full";
+    }
+    function findSearchSource(query) {
+      const needle = normalize(query);
+      const ranked = EXERCISES.map(function(exercise) {
+        const name = normalize(exercise.name);
+        const bits = [name].concat(exercise.muscles.map(normalize),[normalize(exercise.equipment)]);
+        let score = name === needle ? 100 : name.includes(needle) ? 50 : needle.includes(name) ? 30 : 0;
+        if (!score && bits.some(function(bit) { return bit.includes(needle) || needle.includes(bit); })) score = 10;
+        return {exercise:exercise,score:score};
+      }).filter(function(entry) { return entry.score > 0 && canDo(entry.exercise); }).sort(function(a,b) { return b.score - a.score; });
+      return ranked.length ? ranked[0].exercise : null;
+    }
+    function quickAlternatives(query) {
+      const source = findSearchSource(query);
+      let pool;
+      let heading;
+      if (source) {
+        heading = source.name;
+        const direct = source.alternatives.map(exerciseById).filter(function(item) { return item && canDo(item); });
+        pool = direct.concat(EXERCISES.filter(function(item) {
+          return item.id !== source.id && canDo(item) &&
+            item.muscles.some(function(muscle) { return source.muscles.includes(muscle); });
+        }));
+        pool = pool.filter(function(item,index,array) {
+          return normalize(item.equipment) !== normalize(source.equipment) &&
+            array.findIndex(function(other) { return other.id === item.id; }) === index;
+        });
+        const nearbyGroups = {
+          push:["push","full"],pull:["pull","full"],posterior:["posterior","quads","full"],
+          quads:["quads","posterior","full"],full:["full","push","pull","posterior","quads","core"],
+          core:["core","full"]
+        };
+        const fallback = EXERCISES.filter(function(item) {
+          return item.id !== source.id && canDo(item) &&
+            (nearbyGroups[source.group] || [source.group]).includes(item.group) &&
+            normalize(item.equipment) !== normalize(source.equipment);
+        });
+        pool = pool.concat(fallback.filter(function(item) {
+          return !pool.some(function(existing) { return existing.id === item.id; });
+        }));
+      } else {
+        const inferredGroup = guessGroup(query);
+        heading = query.trim() + " · recherche libre";
+        pool = EXERCISES.filter(function(item) { return item.group === inferredGroup && canDo(item); });
+      }
+      const alternatives = shuffle(pool).slice(0,3);
+      return {source:source,heading:heading,alternatives:alternatives};
+    }
+    function renderQuickResults(query) {
+      const results = quickAlternatives(query);
+      const container = $("#quick-results");
+      container.classList.remove("hidden");
+      if (!results.alternatives.length) {
+        container.innerHTML = '<p class="text-sm text-zinc-400">Aucune option disponible pour ce niveau. Essaie un autre nom ou change de niveau.</p>';
+        return;
+      }
+      container.innerHTML = '<div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Options disponibles pour <span class="text-white">' + escapeHtml(results.heading) + '</span></p><button id="clear-quick" class="text-xs font-bold text-zinc-500 hover:text-white" type="button">Effacer</button></div>' +
+        '<div class="grid gap-2 sm:grid-cols-3">' + results.alternatives.map(function(item) {
+          const plan = prescriptions(item);
+          return '<div class="rounded-xl border border-white/[.08] bg-black/20 p-3"><div class="flex items-center gap-2"><span class="text-xl">' + escapeHtml(item.icon) + '</span><span class="text-sm font-extrabold">' + escapeHtml(item.name) + '</span></div><p class="mt-2 text-xs text-zinc-500">' + escapeHtml(item.equipment) + ' · ' + plan.sets + ' × ' + escapeHtml(plan.reps) + '</p></div>';
+        }).join("") + '</div>';
+      $("#clear-quick").addEventListener("click",function() {
+        container.classList.add("hidden");
+        $("#quick-input").value = "";
+      });
+    }
+    function showToast(message) {
+      const region = $("#toast-region");
+      region.innerHTML = '<div class="toast rounded-2xl border border-sky-400/25 bg-zinc-900 px-4 py-3 text-center text-sm font-bold text-zinc-100 shadow-xl">' + escapeHtml(message) + '</div>';
+      window.clearTimeout(state.toastTimer);
+      state.toastTimer = window.setTimeout(function() { region.innerHTML = ""; },2600);
+    }
+    let audioContext = null;
+    function prepareAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        if (!audioContext) audioContext = new AudioContextClass();
+        if (audioContext.state === "suspended") audioContext.resume();
+      } catch (error) {
+        audioContext = null;
+      }
+    }
+    function playTimerBeep() {
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        [880,660].forEach(function(frequency,index) {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const start = now + index * .22;
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(.0001,start);
+          gain.gain.exponentialRampToValueAtTime(.16,start + .025);
+          gain.gain.exponentialRampToValueAtTime(.0001,start + .18);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(start);
+          oscillator.stop(start + .2);
+        });
+      } catch (error) {
+        /* Le signal visuel reste actif si l'audio est indisponible. */
+      }
+    }
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const remainder = seconds % 60;
+      return String(minutes).padStart(2,"0") + ":" + String(remainder).padStart(2,"0");
+    }
+    function renderTimer() {
+      $("#timer-display").textContent = formatTime(state.timer.remaining);
+      if (document.activeElement !== $("#timer-custom")) $("#timer-custom").value = String(state.timer.duration);
+      $("#timer-toggle").textContent = state.timer.interval !== null ? "Pause" : state.timer.finished ? "Relancer" : "Démarrer";
+      $("#timer-widget").classList.toggle("timer-done",state.timer.finished);
+      $("#timer-display").classList.toggle("text-sky-400",!state.timer.finished);
+      $("#timer-display").classList.toggle("text-white",state.timer.finished);
+    }
+    function stopTimer() {
+      if (state.timer.interval !== null) window.clearInterval(state.timer.interval);
+      state.timer.interval = null;
+      state.timer.endAt = 0;
+    }
+    function setTimer(seconds) {
+      stopTimer();
+      const duration = Math.max(1,Math.min(3599,Math.floor(Number(seconds) || 1)));
+      state.timer.duration = duration;
+      state.timer.remaining = duration;
+      state.timer.finished = false;
+      $("#timer-status").textContent = "Repos réglé sur " + duration + " secondes.";
+      renderTimer();
+    }
+    function finishTimer() {
+      stopTimer();
+      state.timer.remaining = 0;
+      state.timer.finished = true;
+      renderTimer();
+      $("#timer-status").textContent = "Temps de repos terminé.";
+      showToast("Temps de repos terminé.");
+      playTimerBeep();
+    }
+    function timerTick() {
+      state.timer.remaining = Math.max(0,Math.ceil((state.timer.endAt - Date.now()) / 1000));
+      if (state.timer.remaining <= 0) {
+        finishTimer();
+      } else {
+        renderTimer();
+      }
+    }
+    function toggleTimer() {
+      if (state.timer.interval !== null) {
+        state.timer.remaining = Math.max(0,Math.ceil((state.timer.endAt - Date.now()) / 1000));
+        stopTimer();
+        renderTimer();
+        $("#timer-status").textContent = "Chronomètre en pause à " + formatTime(state.timer.remaining) + ".";
+        return;
+      }
+      prepareAudio();
+      if (state.timer.finished || state.timer.remaining <= 0) {
+        state.timer.remaining = state.timer.duration;
+        state.timer.finished = false;
+      }
+      state.timer.endAt = Date.now() + state.timer.remaining * 1000;
+      state.timer.interval = window.setInterval(timerTick,200);
+      $("#timer-status").textContent = "Chronomètre démarré.";
+      renderTimer();
+    }
+    function adjustTimer(delta) {
+      if (state.timer.interval === null) {
+        setTimer(state.timer.duration + delta);
+        return;
+      }
+      state.timer.duration = Math.max(1,Math.min(3599,state.timer.duration + delta));
+      state.timer.remaining = Math.max(0,Math.min(3599,state.timer.remaining + delta));
+      if (state.timer.remaining === 0) {
+        finishTimer();
+        return;
+      }
+      state.timer.endAt = Date.now() + state.timer.remaining * 1000;
+      renderTimer();
+    }
+    function setLevel(level, changed) {
+      if (!LEVELS.includes(level)) level = "beginner";
+      state.level = level;
+      localStorageSet("muscleo-level",level);
+      $$("[data-level]").forEach(function(button) {
+        button.setAttribute("aria-pressed",String(button.dataset.level === level));
+      });
+      $("#level-hint").textContent = LEVEL_HINTS[level];
+      if (changed) generateWorkout();
+    }
+    function setGroup(group) {
+      state.group = group;
+      $$("[data-group]").forEach(function(button) {
+        button.setAttribute("aria-pressed",String(button.dataset.group === group));
+      });
+      renderRecoveryModule(GROUP_RECOVERY_KEYS[group] || [],true);
+    }
+    function setCount(count,regenerate) {
+      state.count = Math.max(4,Math.min(9,Math.round(Number(count) || 5)));
+      localStorageSet("muscleo-count",String(state.count));
+      $$("[data-count]").forEach(function(button) {
+        button.setAttribute("aria-pressed",String(Number(button.dataset.count) === state.count));
+      });
+      if (regenerate) generateWorkout();
+    }
+    function populateExerciseList() {
+      $("#exercise-list").innerHTML = EXERCISES.map(function(exercise) {
+        return '<option value="' + escapeHtml(exercise.name) + '"></option>';
+      }).join("");
+    }
+    function groupSetsByMuscle() {
+      const totals = new Map();
+      state.workout.forEach(function(exercise) {
+        if (!exercise.setsDone) return;
+        exercise.muscles.forEach(function(muscle) {
+          totals.set(muscle,(totals.get(muscle) || 0) + exercise.setsDone);
+        });
+      });
+      return Array.from(totals.entries()).sort(function(a,b) { return a[0].localeCompare(b[0],"fr"); });
+    }
+    function openVictory() {
+      recordWorkoutRecovery();
+      renderRecoveryModule();
+      renderRecoveryFinishSummary();
+      const score = totalTonnage();
+      $("#victory-total").textContent = formatKg(score) + " kg";
+      const doneExercises = state.workout.filter(function(exercise) { return exercise.setsDone > 0; }).length;
+      $("#victory-copy").textContent = validatedCount() + " séries validées sur " +
+        state.workout.reduce(function(total,exercise) { return total + exercise.prescribedSets; },0) +
+        " prévues · " + doneExercises + " exercices travaillés.";
+      $("#total-sets-label").textContent = validatedCount() + " séries effectuées";
+      const rows = groupSetsByMuscle();
+      $("#muscle-summary").innerHTML = rows.length
+        ? rows.map(function(row) {
+            return '<div class="flex items-center justify-between gap-3 rounded-xl border border-white/[.07] bg-black/20 px-3 py-2.5"><span class="text-sm font-semibold text-zinc-300">' + escapeHtml(row[0]) + '</span><span class="shrink-0 text-sm font-black text-sky-400">' + row[1] + ' série' + (row[1] === 1 ? "" : "s") + '</span></div>';
+          }).join("")
+        : '<p class="rounded-xl border border-white/[.07] bg-black/20 px-3 py-4 text-sm text-zinc-500 sm:col-span-2">Aucune série n’a encore été validée.</p>';
+      const modal = $("#victory-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      $("#close-modal").focus();
+    }
+    function closeVictory() {
+      const modal = $("#victory-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      $("#finish-btn").focus();
+    }
+    function initDate() {
+      $("#today-label").textContent = new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+    }
+
+    $$("[data-level]").forEach(function(button) {
+      button.addEventListener("click",function() {
+        if (button.dataset.level === state.level) return;
+        setLevel(button.dataset.level,true);
+      });
+    });
+    $$("[data-group]").forEach(function(button) {
+      button.addEventListener("click",function() { setGroup(button.dataset.group); });
+    });
+    $$("[data-count]").forEach(function(button) {
+      button.addEventListener("click",function() { setCount(button.dataset.count,true); });
+    });
+    $("#generate-btn").addEventListener("click",generateWorkout);
+    $("#recovery-pivot-btn").addEventListener("click",function() {
+      if (!state.recoveryPivot) return;
+      const nextGroup = state.recoveryPivot;
+      setGroup(nextGroup);
+      generateWorkout();
+    });
+    $("#muscle-heatmap").addEventListener("click",function(event) {
+      const zone = event.target.closest("[data-zone-key]");
+      if (zone) selectHeatmapZone(zone.dataset.zoneKey);
+    });
+    $("#muscle-heatmap").addEventListener("keydown",function(event) {
+      const zone = event.target.closest("[data-zone-key]");
+      if (!zone || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      selectHeatmapZone(zone.dataset.zoneKey);
+    });
+    listEl.addEventListener("click",function(event) {
+      const planButton = event.target.closest("[data-planb]");
+      if (planButton) {
+        swapExercise(Number(planButton.dataset.planb));
+        return;
+      }
+      const setMinus = event.target.closest(".set-minus");
+      const setPlus = event.target.closest(".set-plus");
+      if (setMinus || setPlus) {
+        const index = Number((setMinus || setPlus).dataset.index);
+        const exercise = state.workout[index];
+        if (!exercise) return;
+        const previousSets = exercise.setsDone;
+        exercise.setsDone = Math.max(0,Math.min(exercise.prescribedSets,exercise.setsDone + (setPlus ? 1 : -1)));
+        if (exercise.setsDone > previousSets) recordExerciseRecovery(exercise);
+        const card = $("#exercise-card-" + index);
+        $(".sets-done",card).textContent = exercise.setsDone + " / " + exercise.prescribedSets;
+        $(".set-minus",card).disabled = exercise.setsDone === 0;
+        $(".set-plus",card).disabled = exercise.setsDone >= exercise.prescribedSets;
+        card.classList.toggle("validated-card",exercise.setsDone > 0);
+        updateSummary();
+        renderRecoveryModule();
+        return;
+      }
+    });
+    listEl.addEventListener("input",function(event) {
+      const weightInput = event.target.closest("[data-weight]");
+      if (weightInput) {
+        const index = Number(weightInput.dataset.weight);
+        if (!state.workout[index]) return;
+        const weight = weightInput.value === "" ? 0 : Number(weightInput.value);
+        if (!Number.isFinite(weight)) return;
+        state.workout[index].weight = Math.max(0,weight);
+        updateSummary();
+        return;
+      }
+      const repsInput = event.target.closest("[data-reps]");
+      if (!repsInput) return;
+      const index = Number(repsInput.dataset.reps);
+      if (!state.workout[index]) return;
+      const reps = Number(repsInput.value);
+      state.workout[index].repsDone = Number.isFinite(reps) ? Math.max(0,Math.min(100,reps)) : 0;
+      updateSummary();
+    });
+    $("#quick-form").addEventListener("submit",function(event) {
+      event.preventDefault();
+      const query = $("#quick-input").value.trim();
+      if (!query) {
+        showToast("Saisis le nom d'un exercice à remplacer.");
+        $("#quick-input").focus();
+        return;
+      }
+      renderQuickResults(query);
+    });
+    $("#quick-input").addEventListener("input",function(event) {
+      const query = event.target.value.trim();
+      if (query.length >= 2) renderQuickResults(query);
+      else $("#quick-results").classList.add("hidden");
+    });
+    $("#timer-toggle").addEventListener("click",toggleTimer);
+    $("#timer-reset").addEventListener("click",function() { setTimer(state.timer.duration); });
+    $("#timer-minus").addEventListener("click",function() { adjustTimer(-10); });
+    $("#timer-plus").addEventListener("click",function() { adjustTimer(10); });
+    $$(".timer-preset").forEach(function(button) {
+      button.addEventListener("click",function() { setTimer(Number(button.dataset.seconds)); });
+    });
+    $("#timer-apply").addEventListener("click",function() {
+      const seconds = Number($("#timer-custom").value);
+      if (!Number.isInteger(seconds) || seconds < 1 || seconds > 3599) {
+        showToast("Entre une durée comprise entre 1 et 3 599 secondes.");
+        $("#timer-custom").focus();
+        return;
+      }
+      setTimer(seconds);
+    });
+    $("#timer-custom").addEventListener("keydown",function(event) {
+      if (event.key === "Enter") $("#timer-apply").click();
+    });
+    $("#finish-btn").addEventListener("click",openVictory);
+    $("#close-modal").addEventListener("click",closeVictory);
+    $("#modal-close-cta").addEventListener("click",closeVictory);
+    $("#modal-new-session").addEventListener("click",function() {
+      closeVictory();
+      generateWorkout();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    $("#victory-modal").addEventListener("click",function(event) {
+      if (event.target === $("#victory-modal")) closeVictory();
+    });
+    document.addEventListener("keydown",function(event) {
+      if (event.key === "Escape" && !$("#victory-modal").classList.contains("hidden")) closeVictory();
+    });
+    populateExerciseList();
+    initDate();
+    setLevel(state.level,false);
+    setGroup(state.group);
+    setCount(state.count,false);
+    renderTimer();
+    generateWorkout();
+    window.setInterval(function() { renderRecoveryModule(); },60000);
+    document.addEventListener("visibilitychange",function() {
+      if (!document.hidden) renderRecoveryModule();
+    });
   </script>
 </body>
 </html>
+
